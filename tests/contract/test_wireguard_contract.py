@@ -5,7 +5,7 @@ Before these fixes: peers sent `keepalive` (upstream `persistentkeepalive`),
 `port`/`listenport` as ints (upstream PortField is string-typed); new peers were
 also created without `enabled`, which defaults to false upstream.
 """
-from src.tools.vpn_wireguard import (
+from pfsense_mcp_server.tools.vpn_wireguard import (
     create_wireguard_peer,
     create_wireguard_tunnel,
     manage_wireguard_peer_allowed_ip,

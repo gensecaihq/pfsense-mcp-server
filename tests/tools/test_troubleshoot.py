@@ -5,7 +5,7 @@ gateway-checking diagnostics read runtime status from `/status/gateways` (the
 `/routing/gateways` config endpoint has no `status` field, so it classified
 every gateway as "unknown" and appended a false issue).
 """
-from src.tools.troubleshoot import (
+from pfsense_mcp_server.tools.troubleshoot import (
     diagnose_connectivity,
     diagnose_dns_resolution,
     diagnose_interface_issues,

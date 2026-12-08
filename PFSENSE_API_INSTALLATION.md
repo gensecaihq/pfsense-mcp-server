@@ -123,7 +123,7 @@ Note: JWT auth obtains a token via `POST /api/v2/auth/jwt` using Basic Auth cred
 ## Test Connection
 
 ```bash
-python -m src.main          # from a clone
+PYTHONPATH=src python -m pfsense_mcp_server.main          # from a clone
 # or, if installed as a package:
 pfsense-mcp-server
 ```

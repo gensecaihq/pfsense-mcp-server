@@ -5,7 +5,7 @@ The pfSense query engine's ``infer_type`` only coerces the lowercase strings
 non-empty string is truthy). So ``str(True)`` -> ``"True"`` silently inverts a
 boolean query. These tests pin the corrected serialization.
 """
-from src.models import QueryFilter
+from pfsense_mcp_server.models import QueryFilter
 
 
 class TestBooleanSerialization:

@@ -6,7 +6,7 @@ wrong types (int ports, int dh_length), so servers/clients could not be created
 and — worse — a dropped `disabled` left a new tunnel LIVE and a dropped CSO
 `server_id` applied the override to ALL servers.
 """
-from src.tools.vpn_openvpn import (
+from pfsense_mcp_server.tools.vpn_openvpn import (
     create_openvpn_client,
     create_openvpn_server,
     export_openvpn_client_config,

@@ -1,6 +1,6 @@
-"""Unit tests for system tools (src/tools/system.py)."""
+"""Unit tests for system tools (src/pfsense_mcp_server/tools/system.py)."""
 
-from src.tools.system import (
+from pfsense_mcp_server.tools.system import (
     find_interfaces_by_status,
     get_arp_table,
     search_interfaces,

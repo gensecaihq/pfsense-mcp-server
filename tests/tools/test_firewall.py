@@ -1,6 +1,6 @@
-"""Unit tests for firewall tools (src/tools/firewall.py)."""
+"""Unit tests for firewall tools (src/pfsense_mcp_server/tools/firewall.py)."""
 
-from src.tools.firewall import (
+from pfsense_mcp_server.tools.firewall import (
     apply_firewall_changes,
     bulk_block_ips,
     create_firewall_rule_advanced,

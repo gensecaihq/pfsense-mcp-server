@@ -1,6 +1,6 @@
-"""Unit tests for ACME package tools (src/tools/pkg_acme.py)."""
+"""Unit tests for ACME package tools (src/pfsense_mcp_server/tools/pkg_acme.py)."""
 
-from src.tools.pkg_acme import (
+from pfsense_mcp_server.tools.pkg_acme import (
     create_acme_certificate,
     issue_acme_certificate,
     manage_acme_certificate_domain,

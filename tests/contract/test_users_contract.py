@@ -5,7 +5,7 @@ servers sent generic `port`/`transport`/`scope`/`basedn`/`authcn` with a
 tcp/ssl/starttls transport vocabulary, none of which the API recognizes — so
 LDAP servers and group descriptions could never be set.
 """
-from src.tools.users import (
+from pfsense_mcp_server.tools.users import (
     create_auth_server,
     create_group,
     update_auth_server,

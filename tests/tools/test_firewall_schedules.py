@@ -1,6 +1,6 @@
-"""Unit tests for firewall schedule tools (src/tools/firewall_schedules.py)."""
+"""Unit tests for firewall schedule tools (src/pfsense_mcp_server/tools/firewall_schedules.py)."""
 
-from src.tools.firewall_schedules import (
+from pfsense_mcp_server.tools.firewall_schedules import (
     create_firewall_schedule,
     create_schedule_time_range,
     update_schedule_time_range,

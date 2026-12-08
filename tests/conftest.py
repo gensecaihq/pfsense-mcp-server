@@ -12,14 +12,14 @@ os.environ["PFSENSE_API_KEY"] = "test-key"
 os.environ["AUTH_METHOD"] = "api_key"
 os.environ["VERIFY_SSL"] = "false"
 
-from src.client import EnhancedPfSenseAPIClient  # noqa: E402
-from src.models import AuthMethod, PfSenseVersion  # noqa: E402
+from pfsense_mcp_server.client import EnhancedPfSenseAPIClient  # noqa: E402
+from pfsense_mcp_server.models import AuthMethod, PfSenseVersion  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
 def _reset_guardrail_rate_limiters():
     """Reset guardrail rate limiters between tests to prevent cross-test interference."""
-    from src.guardrails import reset_rate_limiters
+    from pfsense_mcp_server.guardrails import reset_rate_limiters
     reset_rate_limiters()
     yield
     reset_rate_limiters()
@@ -39,9 +39,9 @@ def mock_client(mock_make_request):
     """Return a real client whose _make_request is already mocked.
 
     Also installs it as the global ``api_client`` used by the MCP tools in
-    ``src.main`` so tool functions can be called directly.
+    ``pfsense_mcp_server.main`` so tool functions can be called directly.
     """
-    import src.server as server_mod
+    import pfsense_mcp_server.server as server_mod
 
     client = EnhancedPfSenseAPIClient(
         host="https://192.0.2.1",

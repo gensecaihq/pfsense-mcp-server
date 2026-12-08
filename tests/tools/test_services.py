@@ -1,6 +1,6 @@
-"""Unit tests for service tools (src/tools/services.py)."""
+"""Unit tests for service tools (src/pfsense_mcp_server/tools/services.py)."""
 
-from src.tools.services import control_service, search_services
+from pfsense_mcp_server.tools.services import control_service, search_services
 
 _search_services = search_services
 _control_service = control_service
