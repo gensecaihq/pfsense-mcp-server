@@ -9,12 +9,12 @@ silent security hole into a red test.
 """
 import pytest
 
-from src.guardrails import RiskLevel, classify_risk
+from pfsense_mcp_server.guardrails import RiskLevel, classify_risk
 
 
 async def _registered_tools():
-    import src.main  # noqa: F401 — registers all tools
-    from src.server import mcp
+    import pfsense_mcp_server.main  # noqa: F401 — registers all tools
+    from pfsense_mcp_server.server import mcp
 
     return await mcp.local_provider.list_tools()
 

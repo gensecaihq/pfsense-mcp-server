@@ -6,7 +6,7 @@ PKCS#12 export sent the array-index `id` instead of the required `certref`.
 Each test drives the real tool and asserts the payload matches the v2.10.2
 contract.
 """
-from src.tools.certificates import (
+from pfsense_mcp_server.tools.certificates import (
     create_certificate,
     create_certificate_authority,
     export_certificate_pkcs12,

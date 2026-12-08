@@ -1,11 +1,14 @@
-"""Unit tests for system_advanced tools (src/tools/system_advanced.py).
+"""Unit tests for system_advanced tools (src/pfsense_mcp_server/tools/system_advanced.py).
 
 Focus on the pfSense REST API wire-format contract: these tools must forward
 the exact field names the API expects, otherwise values are silently dropped
 (see issues #7 and #13).
 """
 
-from src.tools.system_advanced import update_log_settings, update_webgui_settings
+from pfsense_mcp_server.tools.system_advanced import (
+    update_log_settings,
+    update_webgui_settings,
+)
 
 _update_log_settings = update_log_settings
 _update_webgui_settings = update_webgui_settings

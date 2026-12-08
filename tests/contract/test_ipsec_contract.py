@@ -5,7 +5,7 @@ pre-fix tool sent `encryption_algorithm_name`/`encryption_algorithm_keylen` plus
 phase1-only fields (hash_algorithm/dhgroup/prf_algorithm), so create 400'd on
 the missing required `name` and the extras were silently dropped.
 """
-from src.tools.vpn_advanced import (
+from pfsense_mcp_server.tools.vpn_advanced import (
     create_ipsec_phase2_encryption,
     update_ipsec_phase2_encryption,
 )

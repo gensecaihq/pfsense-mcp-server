@@ -1,5 +1,5 @@
 """Tests for diagnostics tools."""
-from src.tools.diagnostics import get_pf_table, search_pf_tables
+from pfsense_mcp_server.tools.diagnostics import get_pf_table, search_pf_tables
 
 
 def _call(mock_make_request):

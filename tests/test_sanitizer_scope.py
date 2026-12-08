@@ -4,7 +4,7 @@ values are sent as JSON, not into a shell, and they false-positived on
 legitimate values like multi-container LDAP DNs."""
 import pytest
 
-from src.guardrails import sanitize_input, sanitize_parameters
+from pfsense_mcp_server.guardrails import sanitize_input, sanitize_parameters
 
 
 @pytest.mark.parametrize("value", [

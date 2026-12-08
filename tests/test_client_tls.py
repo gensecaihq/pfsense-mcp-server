@@ -12,8 +12,8 @@ from unittest.mock import patch
 
 import pytest
 
-from src.client import EnhancedPfSenseAPIClient
-from src.models import AuthMethod
+from pfsense_mcp_server.client import EnhancedPfSenseAPIClient
+from pfsense_mcp_server.models import AuthMethod
 
 # A throwaway self-signed CA, generated for this suite only. It never
 # authenticates anything — ssl.create_default_context() just has to be able to
@@ -112,7 +112,7 @@ class TestResolveVerify:
 class TestVerifyReachesHttpx:
     def _captured_verify(self, **kwargs):
         client = _client(**kwargs)
-        with patch("src.client.httpx.AsyncClient") as ac:
+        with patch("pfsense_mcp_server.client.httpx.AsyncClient") as ac:
             client._ensure_client()
         return ac.call_args.kwargs["verify"]
 

@@ -58,8 +58,8 @@ def apply_read_only_filter() -> int:
     """In read-only mode, remove every non-read tool. Returns the count removed.
 
     Called from ``main()`` — deliberately NOT at import time. Doing this at
-    module scope means running ``asyncio.run()`` while ``src.main`` is still
-    being imported; on Python 3.11 (coarser import lock than 3.12+) any lazy
+    module scope means running ``asyncio.run()`` while ``pfsense_mcp_server.main``
+    is still being imported; on Python 3.11 (coarser import lock than 3.12+) any
     import triggered by that coroutine can deadlock. Running it from ``main()``,
     after all imports complete, avoids that entirely.
 

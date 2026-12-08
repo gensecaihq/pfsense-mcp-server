@@ -3,7 +3,7 @@ pagination bounds, description sanitization, safe_data helpers."""
 
 import pytest
 
-from src.helpers import (
+from pfsense_mcp_server.helpers import (
     MAX_OFFSET,
     MAX_PAGE,
     create_pagination,

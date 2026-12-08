@@ -29,7 +29,7 @@ dependencies = [
     # Capped below 4.0: fastmcp 4 (MCP spec 2026-07-28, mcp 2.x) is stable but
     # the move is a planned major change; CI already probes 4.x (non-blocking).
     "fastmcp>=3.4.7,<4.0",
-    # Direct dependency: src/tools/* import mcp.types.ToolAnnotations.
+    # Direct dependency: src/pfsense_mcp_server/tools/* import mcp.types.ToolAnnotations.
     # mcp 2.0.0 restructured the package; stay on 1.x until fastmcp 4.
     "mcp>=1.24.0,<2.0.0",
     "python-dotenv>=1.0.0",
@@ -49,7 +49,7 @@ Changelog = "https://github.com/gensecaihq/pfsense-mcp-server/blob/main/CHANGELO
 # to an unrelated project, so never `pip install pfsense-mcp-server` by name.
 # See issue #8.
 [project.scripts]
-pfsense-mcp-server = "src.main:main"
+pfsense-mcp-server = "pfsense_mcp_server.main:main"
 
 [project.optional-dependencies]
 # Optional GCF (Graph Compact Format) response encoding, enabled via
@@ -64,13 +64,17 @@ dev = [
     "ruff>=0.4",
 ]
 
+[tool.setuptools]
+package-dir = {"" = "src"}
+
 [tool.setuptools.packages.find]
-include = ["src*"]
+where = ["src"]
+include = ["pfsense_mcp_server*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = ["src"]
 
 [tool.ruff]
 target-version = "py311"

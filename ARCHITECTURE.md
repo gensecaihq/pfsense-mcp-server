@@ -15,20 +15,20 @@ MCP client (Claude Desktop / Code / …)
         │  stdio  or  Streamable HTTP
         ▼
   ┌───────────────────────────────────────────────┐
-  │ FastMCP server (src/server.py)                 │
-  │   • 332 @mcp.tool functions (src/tools/*.py)   │
+  │ FastMCP server (server.py)                     │
+  │   • 332 @mcp.tool functions (tools/*.py)       │
   │   • ToolAnnotations (read/destructive hints)   │
   └───────────────┬───────────────────────────────┘
                   │ each tool calls the API client
                   ▼
   ┌───────────────────────────────────────────────┐
-  │ guardrails (src/guardrails.py)                 │
+  │ guardrails (guardrails.py)                     │
   │   classify → allowlist → sanitize → rate-limit │
   │   → confirm/dry-run → backup → execute → audit │
   └───────────────┬───────────────────────────────┘
                   ▼
   ┌───────────────────────────────────────────────┐
-  │ EnhancedPfSenseAPIClient (src/client.py)       │
+  │ EnhancedPfSenseAPIClient (client.py)           │
   │   auth, query/body building, retry/backoff,    │
   │   429 handling, connection pooling, redaction  │
   └───────────────┬───────────────────────────────┘
@@ -40,14 +40,14 @@ MCP client (Claude Desktop / Code / …)
 
 | File | Responsibility |
 |---|---|
-| `src/main.py` | CLI/entry point; transport selection (stdio / streamable-http); `MCP_READ_ONLY` tool filtering; `MCP_API_KEY` validation. |
-| `src/server.py` | The `FastMCP` instance and the lazily-constructed global API client; `VERSION` (single source of truth). |
-| `src/tools/*.py` | 34 modules of `@mcp.tool` functions, grouped by pfSense subsystem. Each maps tool arguments to the REST API wire format. |
-| `src/guardrails.py` | Risk classification, the `@guarded` / `@rate_limited` decorators, input screening, rate limiting, audit logging, secret redaction, rollback capture. |
-| `src/client.py` | HTTP client: auth headers (API key / basic / JWT), query + control-param assembly, retry/backoff, connection pooling, and typed CRUD helpers. |
-| `src/middleware.py` | ASGI bearer-token + Origin validation for HTTP transport, plus the unauthenticated `/health` probe. |
-| `src/helpers.py` | Positive input validation (IP/port/MAC/CIDR/FQDN), pagination, sanitization, sort helpers. |
-| `src/models.py` | `QueryFilter`, `SortOptions`, `PaginationOptions`, `ControlParameters`, and the `PfSenseVersion` enum. |
+| `src/pfsense_mcp_server/main.py` | CLI/entry point; transport selection (stdio / streamable-http); `MCP_READ_ONLY` tool filtering; `MCP_API_KEY` validation. |
+| `src/pfsense_mcp_server/server.py` | The `FastMCP` instance and the lazily-constructed global API client; `VERSION` (single source of truth). |
+| `src/pfsense_mcp_server/tools/*.py` | 34 modules of `@mcp.tool` functions, grouped by pfSense subsystem. Each maps tool arguments to the REST API wire format. |
+| `src/pfsense_mcp_server/guardrails.py` | Risk classification, the `@guarded` / `@rate_limited` decorators, input screening, rate limiting, audit logging, secret redaction, rollback capture. |
+| `src/pfsense_mcp_server/client.py` | HTTP client: auth headers (API key / basic / JWT), query + control-param assembly, retry/backoff, connection pooling, and typed CRUD helpers. |
+| `src/pfsense_mcp_server/middleware.py` | ASGI bearer-token + Origin validation for HTTP transport, plus the unauthenticated `/health` probe. |
+| `src/pfsense_mcp_server/helpers.py` | Positive input validation (IP/port/MAC/CIDR/FQDN), pagination, sanitization, sort helpers. |
+| `src/pfsense_mcp_server/models.py` | `QueryFilter`, `SortOptions`, `PaginationOptions`, `ControlParameters`, and the `PfSenseVersion` enum. |
 
 ## Request lifecycle
 
@@ -70,7 +70,7 @@ MCP client (Claude Desktop / Code / …)
 
 ## Guardrails
 
-Risk is classified by tool-name prefix in `src/guardrails.py` (READ / LOW /
+Risk is classified by tool-name prefix in `src/pfsense_mcp_server/guardrails.py` (READ / LOW /
 MEDIUM / HIGH / CRITICAL). Two decorators enforce it:
 
 - `@guarded` — HIGH/CRITICAL destructive tools; requires `confirm=True`,
@@ -122,7 +122,7 @@ can never stall the MCP handshake past a client's startup timeout.
 
 ## Version compatibility
 
-`PfSenseVersion` (`src/models.py`) enumerates supported releases; the value is
+`PfSenseVersion` (`src/pfsense_mcp_server/models.py`) enumerates supported releases; the value is
 informational (it does not gate behavior today). The wire layer targets
 pkg-RESTAPI **v2.10.2**. See the README compatibility matrix; legacy names such as
 the historically-mislabeled `CE_26_03` remain accepted as enum aliases.
@@ -141,5 +141,6 @@ stateless protocol once fastmcp 4 leaves beta is a dependency-pin change.
 ## Known limitations
 
 Single global API client (no multi-instance yet); errors are string-typed rather
-than a typed hierarchy; the package is still named `src` (PyPI rename pending).
+than a typed hierarchy. (The distribution installs a `pfsense_mcp_server`
+package from a src-layout; the PyPI publish is still pending — see issue #8.)
 These and other items are tracked in `RELEASE_AUDIT.md`.

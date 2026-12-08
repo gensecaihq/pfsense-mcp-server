@@ -9,7 +9,7 @@ import re
 import tomllib
 from pathlib import Path
 
-from src.server import VERSION
+from pfsense_mcp_server.server import VERSION
 
 ROOT = Path(__file__).resolve().parent.parent
 

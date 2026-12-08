@@ -5,7 +5,11 @@ server-side pagination, silently hiding matches beyond the first page. They now
 fetch the full window (up to the MAX_PAGE_SIZE cap) whenever a search term is
 active, so the client-side filter sees every object.
 """
-from src.helpers import MAX_PAGE_SIZE, create_pagination, create_search_pagination
+from pfsense_mcp_server.helpers import (
+    MAX_PAGE_SIZE,
+    create_pagination,
+    create_search_pagination,
+)
 
 
 class TestCreateSearchPagination:
@@ -28,7 +32,7 @@ class TestSearchToolUsesFullWindow:
     async def test_search_dhcp_leases_widens_fetch_when_searching(
         self, mock_client, mock_make_request, dhcp_leases_response
     ):
-        from src.tools.dhcp import search_dhcp_leases
+        from pfsense_mcp_server.tools.dhcp import search_dhcp_leases
 
         mock_make_request.return_value = dhcp_leases_response
         await search_dhcp_leases(search_term="laptop", page_size=20)
@@ -38,7 +42,7 @@ class TestSearchToolUsesFullWindow:
     async def test_search_dhcp_leases_normal_page_without_search(
         self, mock_client, mock_make_request, dhcp_leases_response
     ):
-        from src.tools.dhcp import search_dhcp_leases
+        from pfsense_mcp_server.tools.dhcp import search_dhcp_leases
 
         mock_make_request.return_value = dhcp_leases_response
         await search_dhcp_leases(page_size=20)

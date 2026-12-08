@@ -1,6 +1,6 @@
-"""Unit tests for alias tools (src/tools/aliases.py)."""
+"""Unit tests for alias tools (src/pfsense_mcp_server/tools/aliases.py)."""
 
-from src.tools.aliases import (
+from pfsense_mcp_server.tools.aliases import (
     create_alias,
     delete_alias,
     manage_alias_addresses,

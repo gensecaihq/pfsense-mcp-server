@@ -39,11 +39,11 @@ run: check-env ## Run with Docker Compose (HTTP mode)
 
 run-local: check-env ## Run locally in stdio mode
 	@echo "$(YELLOW)Starting in stdio mode...$(NC)"
-	python3 -m src.main
+	PYTHONPATH=src python3 -m pfsense_mcp_server.main
 
 run-http: check-env ## Run locally in HTTP mode
 	@echo "$(YELLOW)Starting in HTTP mode...$(NC)"
-	python3 -m src.main -t streamable-http
+	PYTHONPATH=src python3 -m pfsense_mcp_server.main -t streamable-http
 
 stop: ## Stop Docker Compose stack
 	@echo "$(YELLOW)Stopping services...$(NC)"
@@ -64,7 +64,7 @@ test: ## Run tests
 
 test-cov: ## Run tests with coverage
 	@echo "$(YELLOW)Running tests with coverage...$(NC)"
-	python3 -m pytest tests/ --cov=src --cov-report=term-missing
+	python3 -m pytest tests/ --cov=pfsense_mcp_server --cov-report=term-missing
 
 test-e2e: ## Run MCP Inspector protocol smoke test (needs node/npx, jq)
 	@echo "$(YELLOW)Running MCP Inspector smoke test...$(NC)"

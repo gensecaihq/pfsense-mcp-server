@@ -1,6 +1,6 @@
 """The bearer-auth middleware must answer /health without a token (so container
 health checks pass) while still 401ing everything else."""
-from src.middleware import BearerAuthMiddleware
+from pfsense_mcp_server.middleware import BearerAuthMiddleware
 
 _TOKEN = "g7Qx2mVr8ThLpZ4wNc0aBdEf"
 

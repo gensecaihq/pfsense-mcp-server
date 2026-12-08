@@ -4,10 +4,11 @@
       "command": "python3.11",
       "args": [
         "-m",
-        "src.main"
+        "pfsense_mcp_server.main"
       ],
       "cwd": "/path/to/pfsense-mcp-server",
       "env": {
+        "PYTHONPATH": "src",
         "PFSENSE_URL": "https://your-pfsense.local",
         "PFSENSE_VERSION": "CE_2_8_1",
         "AUTH_METHOD": "api_key",
