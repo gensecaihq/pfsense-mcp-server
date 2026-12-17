@@ -411,26 +411,37 @@ async def manage_acme_certificate_domain(
 # ---------------------------------------------------------------------------
 
 
-async def _resolve_acme_certificate_name(client, certificate_id: int) -> str:
-    """Resolve an ACME certificate's numeric id to its `name`.
+async def _resolve_acme_name(client, endpoint: str, obj_id: int, kind: str) -> str:
+    """Resolve an ACME object's numeric array-index id to its `name`.
 
-    The issue/renew endpoints key off the certificate's `name` field, not
-    the array-index `id` used everywhere else in this API — passing `id`
-    fails with "Field `certificate` is required."
+    Several ACME action endpoints (certificate issue/renew, account key
+    register) key off the object's `name`, not the `id` used everywhere else
+    in this API.
     """
     pagination, _, _ = create_pagination(1, 1)
     result = await client.crud_list(
-        "/services/acme/certificates",
-        filters=[QueryFilter("id", str(certificate_id))],
+        endpoint,
+        filters=[QueryFilter("id", str(obj_id))],
         pagination=pagination,
     )
-    certs = result.get("data") or []
-    if not certs:
-        raise ValueError(f"ACME certificate {certificate_id} not found")
-    name = certs[0].get("name")
+    items = result.get("data") or []
+    if not items:
+        raise ValueError(f"ACME {kind} {obj_id} not found")
+    name = items[0].get("name")
     if not name:
-        raise ValueError(f"ACME certificate {certificate_id} has no name")
+        raise ValueError(f"ACME {kind} {obj_id} has no name")
     return name
+
+
+async def _resolve_acme_certificate_name(client, certificate_id: int) -> str:
+    """Resolve an ACME certificate's id to its `name`.
+
+    The issue/renew endpoints fail with "Field `certificate` is required."
+    when given `id`.
+    """
+    return await _resolve_acme_name(
+        client, "/services/acme/certificates", certificate_id, "certificate"
+    )
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True))
@@ -618,14 +629,20 @@ async def register_acme_account_key(
     """
     client = get_api_client()
     try:
-        register_data: Dict = {"id": id}
+        # The register endpoint keys off the account key's `name`, not its
+        # `id` — sending `id` fails with "Field `name` is required." (#96)
+        name = await _resolve_acme_name(
+            client, "/services/acme/account_keys", id, "account key"
+        )
+        register_data: Dict = {"name": name}
         control = ControlParameters(apply=True)
         result = await client.crud_create("/services/acme/account_key/register", register_data, control)
 
         return {
             "success": True,
-            "message": f"ACME account key {id} registration requested",
+            "message": f"ACME account key '{name}' (id {id}) registration requested",
             "account_key_id": id,
+            "account_key_name": name,
             "result": result.get("data", result),
             "links": client.extract_links(result),
             "timestamp": datetime.now(timezone.utc).isoformat(),

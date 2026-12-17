@@ -1,6 +1,6 @@
 """Unit tests for DNS Resolver settings tools."""
 
-from src.tools.dns_resolver import update_dns_resolver_settings
+from pfsense_mcp_server.tools.dns_resolver import update_dns_resolver_settings
 
 _update_dns_resolver_settings = update_dns_resolver_settings
 

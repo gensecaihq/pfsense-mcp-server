@@ -1,13 +1,15 @@
-"""Unit tests for ACME package tools (src/tools/pkg_acme.py)."""
+"""Unit tests for ACME package tools (src/pfsense_mcp_server/tools/pkg_acme.py)."""
 
-from src.tools.pkg_acme import (
+from pfsense_mcp_server.tools.pkg_acme import (
     create_acme_certificate,
     issue_acme_certificate,
     manage_acme_certificate_domain,
+    register_acme_account_key,
     renew_acme_certificate,
     search_acme_certificate_domains,
     update_acme_certificate,
 )
+from tests.contract.schema import assert_payload_valid
 
 _create_acme_certificate = create_acme_certificate
 _update_acme_certificate = update_acme_certificate
@@ -15,6 +17,7 @@ _search_acme_certificate_domains = search_acme_certificate_domains
 _manage_acme_certificate_domain = manage_acme_certificate_domain
 _issue_acme_certificate = issue_acme_certificate
 _renew_acme_certificate = renew_acme_certificate
+_register_acme_account_key = register_acme_account_key
 
 
 # ---------------------------------------------------------------------------
@@ -251,3 +254,41 @@ class TestRenewAcmeCertificate:
         mock_make_request.side_effect = Exception("boom")
         result = await _renew_acme_certificate(id=0)
         assert result["success"] is False
+
+
+# ---------------------------------------------------------------------------
+# register_acme_account_key
+# Regression (#96): the register endpoint requires the account key's `name`;
+# sending `id` fails with "Field `name` is required."
+# ---------------------------------------------------------------------------
+
+class TestRegisterAcmeAccountKey:
+    @staticmethod
+    def _assert_lookup(call, key_id):
+        method = call.args[0] if call.args else call.kwargs["method"]
+        endpoint = call.args[1] if len(call.args) > 1 else call.kwargs["endpoint"]
+        assert (method, endpoint) == ("GET", "/services/acme/account_keys")
+        filters = call.kwargs.get("filters") or []
+        assert [(f.field, f.value) for f in filters] == [("id", str(key_id))]
+
+    async def test_resolves_id_to_name(self, mock_client, mock_make_request):
+        mock_make_request.side_effect = [
+            {"data": [{"id": 2, "name": "letsencrypt-prod"}]},  # name lookup
+            {"data": {"name": "letsencrypt-prod", "status": "registered"}},
+        ]
+        result = await _register_acme_account_key(id=2)
+        assert result["success"] is True
+        assert result["account_key_name"] == "letsencrypt-prod"
+        self._assert_lookup(mock_make_request.call_args_list[0], 2)
+        assert_payload_valid(mock_make_request, require_create=True)
+        register_call = mock_make_request.call_args_list[1]
+        assert register_call.args[:2] == ("POST", "/services/acme/account_key/register")
+        assert register_call.kwargs["data"] == {"name": "letsencrypt-prod"}
+
+    async def test_account_key_not_found(self, mock_client, mock_make_request):
+        mock_make_request.return_value = {"data": []}
+        result = await _register_acme_account_key(id=7)
+        assert result["success"] is False
+        assert "not found" in result["error"]
+        assert mock_make_request.call_count == 1  # never attempted the register POST
+        self._assert_lookup(mock_make_request.call_args_list[0], 7)

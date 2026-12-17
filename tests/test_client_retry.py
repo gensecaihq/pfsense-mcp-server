@@ -10,8 +10,8 @@ from unittest.mock import AsyncMock, patch
 import httpx
 import pytest
 
-from src.client import EnhancedPfSenseAPIClient
-from src.models import AuthMethod, PfSenseVersion
+from pfsense_mcp_server.client import EnhancedPfSenseAPIClient
+from pfsense_mcp_server.models import AuthMethod, PfSenseVersion
 
 
 def _client():
@@ -145,7 +145,7 @@ async def test_retry_after_header_is_honored(no_sleep):
 
 def test_backoff_delay_uses_bounded_jitter():
     c = _client()
-    with patch("src.client.random.uniform", return_value=1.25) as jitter:
+    with patch("pfsense_mcp_server.client.random.uniform", return_value=1.25) as jitter:
         delay = c._backoff_delay(1)
 
     assert delay == 1.25
@@ -169,7 +169,7 @@ async def test_retry_delay_budget_caps_retry_after(no_sleep):
 async def test_retry_delay_budget_caps_transport_retries(no_sleep):
     c = _client()
     c._RETRY_DELAY_BUDGET = 1.0
-    with patch("src.client.random.uniform", return_value=1.0):
+    with patch("pfsense_mcp_server.client.random.uniform", return_value=1.0):
         with patch.object(c, "_send", new_callable=AsyncMock) as send:
             send.side_effect = httpx.ConnectError("boom")
             with pytest.raises(httpx.ConnectError):

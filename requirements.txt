@@ -4,9 +4,9 @@
 # (MCP spec 2026-07-28, mcp SDK 2.x) is stable as of 4.0.5 and CI already
 # probes it; lifting the cap (sessionless protocol with per-connection
 # fallback for older clients) is a planned major change, not a bump.
-fastmcp>=3.4.7,<4.0
+fastmcp>=3.4.8,<4.0
 
-# Direct dependency: src/tools/* import mcp.types.ToolAnnotations.
+# Direct dependency: src/pfsense_mcp_server/tools/* import mcp.types.ToolAnnotations.
 # mcp 2.0.0 restructured the package (types moved to mcp-types); stay on
 # 1.x until we move to fastmcp 4.
 mcp>=1.24.0,<2.0.0

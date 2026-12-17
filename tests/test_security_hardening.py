@@ -1,6 +1,6 @@
 """Tests for v1.2 security hardening: secret redaction and API-key validation."""
-from src.guardrails import _is_secret_key, _redact_sensitive
-from src.main import mcp_api_key_error
+from pfsense_mcp_server.guardrails import _is_secret_key, _redact_sensitive
+from pfsense_mcp_server.main import mcp_api_key_error
 
 
 class TestSecretRedaction:

@@ -1,6 +1,6 @@
-"""Unit tests for DHCP tools (src/tools/dhcp.py)."""
+"""Unit tests for DHCP tools (src/pfsense_mcp_server/tools/dhcp.py)."""
 
-from src.tools.dhcp import (
+from pfsense_mcp_server.tools.dhcp import (
     create_dhcp_static_mapping,
     delete_dhcp_static_mapping,
     get_dhcp_server_config,

@@ -41,7 +41,7 @@ jobs:
 
       - name: Run tests with coverage
         # Coverage floor ratchets: raise it as suites are added, never lower it.
-        run: pytest --cov=src --cov-report=term-missing --cov-fail-under=40 -v
+        run: pytest --cov=pfsense_mcp_server --cov-report=term-missing --cov-fail-under=40 -v
 
       - name: Lint with ruff
         run: ruff check src/ tests/

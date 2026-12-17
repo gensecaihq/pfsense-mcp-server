@@ -129,9 +129,10 @@ Or running from a clone (Option B):
   "mcpServers": {
     "pfsense": {
       "command": "python3",
-      "args": ["-m", "src.main"],
+      "args": ["-m", "pfsense_mcp_server.main"],
       "cwd": "/path/to/pfsense-mcp-server",
       "env": {
+        "PYTHONPATH": "src",
         "PFSENSE_URL": "https://192.168.1.1",
         "AUTH_METHOD": "basic",
         "PFSENSE_USERNAME": "admin",
@@ -270,14 +271,14 @@ Three methods supported (configure in `.env`):
 
 **stdio** (default) — for Claude Desktop and Claude Code:
 ```bash
-python3 -m src.main          # from a clone
+PYTHONPATH=src python3 -m pfsense_mcp_server.main   # from a clone
 pfsense-mcp-server           # via the installed console entry point (pip/uvx/pipx)
 ```
 
 **HTTP**: for remote access and multi-client setups. It requires `MCP_API_KEY`, and the server refuses to start with an empty, placeholder or short token.
 ```bash
 export MCP_API_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
-python3 -m src.main -t streamable-http --port 3000
+PYTHONPATH=src python3 -m pfsense_mcp_server.main -t streamable-http --port 3000
 ```
 The HTTP transport is plain HTTP. Put it behind a TLS-terminating reverse proxy before exposing it beyond localhost.
 
@@ -377,7 +378,7 @@ Token savings on representative 30-record results (o200k tokens, lossless; repro
 
 ```bash
 python3 -m pytest tests/ -v          # 661 tests
-python3 -m pytest tests/ --cov=src   # with coverage (~50%)
+python3 -m pytest tests/ --cov=pfsense_mcp_server   # with coverage (~50%)
 ```
 
 The suite includes a **wire-contract layer** (`tests/contract/`) that asserts every tool's payload against the real pfSense REST API v2.10.2 schema (distilled from the upstream OpenAPI spec), so a wrong field name or type is a failing test rather than a silent misconfiguration. CI runs on Python 3.11/3.12/3.13 with `pip-audit` dependency scanning.
@@ -418,14 +419,15 @@ The pin will move to fastmcp 4 once the smoke test also covers sessionless reque
 
 ```
 src/
-  main.py              Entry point (transports, read-only filter, key validation)
-  server.py            FastMCP instance + API client
-  client.py            pfSense REST API v2 HTTP client (retry/backoff, pooling)
-  guardrails.py        Risk classification, confirm gate, rate limit, audit, redaction
-  helpers.py           Validation, parsing, pagination, safety guards
-  models.py            Data models
-  middleware.py        HTTP bearer auth + Origin validation + /health
-  tools/               34 tool modules (332 tools)
+  pfsense_mcp_server/
+    main.py            Entry point (transports, read-only filter, key validation)
+    server.py          FastMCP instance + API client
+    client.py          pfSense REST API v2 HTTP client (retry/backoff, pooling)
+    guardrails.py      Risk classification, confirm gate, rate limit, audit, redaction
+    helpers.py         Validation, parsing, pagination, safety guards
+    models.py          Data models
+    middleware.py      HTTP bearer auth + Origin validation + /health
+    tools/             34 tool modules (332 tools)
 scripts/
   generate_contract.py Regenerate the wire contract from an OpenAPI spec
   generate_token.py    Generate a secure MCP_API_KEY bearer token

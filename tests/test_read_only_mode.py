@@ -11,14 +11,20 @@ Regression context, two bugs this guards against:
 - The replacement first ran the reduction (an ``asyncio.run``) at *import* time;
   on Python 3.11 that can deadlock against the import lock. The reduction now
   runs from ``main()`` after imports complete. These tests exercise both the
-  filter result and a plain ``import src.main`` staying trivial.
+  filter result and a plain ``import pfsense_mcp_server.main`` staying trivial.
 """
 
 import os
 import subprocess
 import sys
+from pathlib import Path
 
-# Env that lets src.main import without a real pfSense (matches conftest values).
+# src-layout: the package is src/pfsense_mcp_server, so child interpreters need
+# src/ on sys.path. pytest's `pythonpath = ["src"]` only patches the parent
+# process — it is not inherited by `subprocess`.
+_SRC_DIR = Path(__file__).resolve().parents[1] / "src"
+
+# Env that lets pfsense_mcp_server.main import without a real pfSense (matches conftest values).
 _BASE_ENV = {
     "PFSENSE_URL": "https://192.0.2.1",
     "PFSENSE_API_KEY": "test-key",
@@ -48,6 +54,9 @@ def _clean_env(read_only: bool, extra: dict | None = None) -> dict:
     }
     env.update(_BASE_ENV)
     env["MCP_READ_ONLY"] = "true" if read_only else "false"
+    env["PYTHONPATH"] = os.pathsep.join(
+        [str(_SRC_DIR)] + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else [])
+    )
     env.update(extra or {})
     return env
 
@@ -64,14 +73,14 @@ def _run(code: str, read_only: bool, extra: dict | None = None):
 
 
 def test_import_is_trivial_in_read_only_mode():
-    """Importing src.main must not crash or hang even with MCP_READ_ONLY=true.
+    """Importing pfsense_mcp_server.main must not crash or hang even with MCP_READ_ONLY=true.
 
     Guards the FastMCP-3 AttributeError and the import-time asyncio deadlock:
     import now has no read-only side effect at all.
     """
-    result = _run("import src.main", read_only=True)
+    result = _run("import pfsense_mcp_server.main", read_only=True)
     assert result.returncode == 0, (
-        "importing src.main with MCP_READ_ONLY=true failed:\n" + result.stderr
+        "importing pfsense_mcp_server.main with MCP_READ_ONLY=true failed:\n" + result.stderr
     )
     assert "AttributeError" not in result.stderr
 
@@ -79,9 +88,9 @@ def test_import_is_trivial_in_read_only_mode():
 def test_filter_keeps_read_tools_and_drops_destructive():
     """apply_read_only_filter() keeps read-level tools and removes the rest."""
     code = (
-        "import asyncio, src.main\n"
-        "removed = src.main.apply_read_only_filter()\n"
-        "from src.server import mcp\n"
+        "import asyncio, pfsense_mcp_server.main\n"
+        "removed = pfsense_mcp_server.main.apply_read_only_filter()\n"
+        "from pfsense_mcp_server.server import mcp\n"
         "names = {t.name for t in asyncio.run(mcp.local_provider.list_tools())}\n"
         "assert 'search_firewall_rules' in names, 'read tool missing'\n"
         "assert 'delete_firewall_rule' not in names, 'destructive tool survived'\n"
@@ -98,9 +107,9 @@ def test_filter_keeps_read_tools_and_drops_destructive():
 def test_filter_is_noop_and_full_set_registered_without_read_only():
     """Without read-only, the filter removes nothing and all tools remain."""
     code = (
-        "import asyncio, src.main\n"
-        "removed = src.main.apply_read_only_filter()\n"
-        "from src.server import mcp\n"
+        "import asyncio, pfsense_mcp_server.main\n"
+        "removed = pfsense_mcp_server.main.apply_read_only_filter()\n"
+        "from pfsense_mcp_server.server import mcp\n"
         "total = len(asyncio.run(mcp.local_provider.list_tools()))\n"
         "print(removed, total)\n"
     )
@@ -116,10 +125,10 @@ def test_filter_is_noop_and_full_set_registered_without_read_only():
 # ---------------------------------------------------------------------------
 
 _LOG_FILE_TOOL_CODE = (
-    "import asyncio, src.main\n"
-    "src.main.apply_read_only_filter()\n"
-    "removed = src.main.apply_log_files_filter()\n"
-    "from src.server import mcp\n"
+    "import asyncio, pfsense_mcp_server.main\n"
+    "pfsense_mcp_server.main.apply_read_only_filter()\n"
+    "removed = pfsense_mcp_server.main.apply_log_files_filter()\n"
+    "from pfsense_mcp_server.server import mcp\n"
     "names = {t.name for t in asyncio.run(mcp.local_provider.list_tools())}\n"
     "print(removed, 'get_log_file' in names)\n"
 )

@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`update_webgui_settings(ssl_certref=...)` reported success without changing the certificate** (#97). It sent the field as `ssl-certref`, which the REST API silently drops on PATCH; the API field is `sslcertref`. Now covered by a wire-contract test.
+- **`register_acme_account_key` always failed with `400 FIELD_IS_REQUIRED`** (#96). The register endpoint keys off the account key's `name`, not its `id`; the tool now resolves the id to the name (the same fix 1.1.0 made for `issue_acme_certificate` / `renew_acme_certificate`) and sends `{"name": ...}`.
+- **DHCP address-pool and custom-option update/delete tools omitted the required `parent_id`** (#79). The vendored v2.10.2 contract lists `parent_id` as required on PATCH for both child models. `update_dhcp_address_pool`, `update_dhcp_custom_option`, `delete_dhcp_address_pool` and `delete_dhcp_custom_option` now **require** `interface`, as `delete_dhcp_static_mapping` already did. IDs are per-interface array indices, so the server never guesses the interface from the ID.
+
+### Changed
+
+- **The package is now `pfsense_mcp_server` in a src-layout** (#100). The wheel no longer installs a generic top-level `src` package, which could overwrite another distribution's files. The `pfsense-mcp-server` console script is unchanged. From a clone, run `PYTHONPATH=src python -m pfsense_mcp_server.main`. The old `python -m src.main` / `python -m src` still work through deprecated shims, which print a notice to stderr.
+
+### Removed
+
+- The `descr` parameter of `create_dhcp_address_pool` / `update_dhcp_address_pool`. `DHCPServerAddressPool` has no `descr` field, so pfSense silently dropped it.
+
+### Security
+
+- fastmcp floor raised to 3.4.8 (Host/Origin protection on the SSE transport, Cookie no longer forwarded, component-manager auth fixes). Dependabot no longer proposes mcp 2.x / fastmcp 4.x, which stay a planned migration (#98 tried to raise mcp to 2.x and broke install).
+
 ## [1.1.0] - 2026-09-23
 
 Wire-format correctness ("wire truth"), safety hardening, and client
