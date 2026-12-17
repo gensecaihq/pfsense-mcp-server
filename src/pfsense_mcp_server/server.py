@@ -14,10 +14,14 @@ from .models import AuthMethod, PfSenseVersion
 
 # Load environment variables from the clone-root .env file. This module lives
 # at src/pfsense_mcp_server/server.py, so the repo root is three levels up.
+# Only a real checkout (pyproject.toml beside it) is consulted: in an installed
+# wheel that directory is inside the Python install, not a config location,
+# and installed deployments configure via exported variables.
 # load_dotenv does not override variables already exported in the environment.
 project_root = Path(__file__).resolve().parents[2]
 env_path = project_root / ".env"
-load_dotenv(dotenv_path=env_path)
+if (project_root / "pyproject.toml").is_file():
+    load_dotenv(dotenv_path=env_path)
 
 # Configure logging (LOG_LEVEL env var; unknown values fall back to INFO)
 _log_level = os.getenv("LOG_LEVEL", "INFO").upper()
