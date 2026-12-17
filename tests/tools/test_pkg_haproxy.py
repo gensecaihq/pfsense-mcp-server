@@ -1,6 +1,6 @@
-"""Unit tests for HAProxy package tools (src/tools/pkg_haproxy.py)."""
+"""Unit tests for HAProxy package tools (src/pfsense_mcp_server/tools/pkg_haproxy.py)."""
 
-from src.tools.pkg_haproxy import (
+from pfsense_mcp_server.tools.pkg_haproxy import (
     create_haproxy_frontend,
     manage_haproxy_frontend_address,
     manage_haproxy_frontend_certificate,

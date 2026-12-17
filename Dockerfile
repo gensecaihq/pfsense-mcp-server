@@ -56,6 +56,9 @@ RUN mkdir -p ${MCP_HOME} ${MCP_LOGS} && \
 
 # Copy application files (read-only — app never writes to its own directory)
 WORKDIR ${MCP_HOME}
+# src-layout: the package lives at src/pfsense_mcp_server, so `-m <pkg>.main`
+# needs src on the import path rather than the repo/app root.
+ENV PYTHONPATH=${MCP_HOME}/src
 COPY --chown=mcp:mcp src/ ./src/
 
 # Make application directory read-only (only /logs is writable)
@@ -73,5 +76,5 @@ VOLUME ["${MCP_LOGS}"]
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
     CMD if [ "${MCP_TRANSPORT:-stdio}" = "stdio" ]; then exit 0; else curl -sf http://localhost:${MCP_PORT:-3000}/health || exit 1; fi
 
-ENTRYPOINT ["python3", "-m", "src.main"]
+ENTRYPOINT ["python3", "-m", "pfsense_mcp_server.main"]
 CMD ["-t", "stdio"]

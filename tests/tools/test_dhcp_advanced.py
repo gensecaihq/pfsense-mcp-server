@@ -5,7 +5,7 @@ Regression (#79): address pools and custom options are children of the
 per-interface DHCPServer model, so PATCH and DELETE must carry parent_id.
 """
 
-from src.tools.dhcp_advanced import (
+from pfsense_mcp_server.tools.dhcp_advanced import (
     create_dhcp_address_pool,
     delete_dhcp_address_pool,
     delete_dhcp_custom_option,

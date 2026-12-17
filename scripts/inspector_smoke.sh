@@ -26,8 +26,12 @@ export PFSENSE_URL="https://192.0.2.1"   # TEST-NET-1: guaranteed unreachable
 export PFSENSE_API_KEY="smoke-test-dummy-key"
 export API_TIMEOUT=2
 
+# src-layout: the package is src/pfsense_mcp_server, so `-m pfsense_mcp_server.main`
+# needs src/ (not the repo root) on the import path.
+export PYTHONPATH="$REPO_ROOT/src"
+
 # The Inspector CLI parses flag-like args after the target command as its own
-# options (it would eat `-m src.main`), and it does NOT forward the parent
+# options (it would eat `-m pfsense_mcp_server.main`), and it does NOT forward the parent
 # process environment to the spawned server (only -e vars plus a minimal
 # base). So wrap the server invocation in an argument-less script that also
 # carries its own environment; per-phase overrides (MCP_READ_ONLY) still go
@@ -38,11 +42,12 @@ cat > "$WRAPPER" <<EOF
 export PFSENSE_URL="$PFSENSE_URL"
 export PFSENSE_API_KEY="$PFSENSE_API_KEY"
 export API_TIMEOUT="$API_TIMEOUT"
+export PYTHONPATH="$REPO_ROOT/src"
 # Pinned, not inherited: MCP_ENABLE_LOG_FILES=false drops get_log_file, which
 # would put EXPECTED_TOOLS and EXPECTED_READONLY one over the real count.
 export MCP_ENABLE_LOG_FILES=true
 cd "$REPO_ROOT"
-exec "$PYTHON" -m src.main
+exec "$PYTHON" -m pfsense_mcp_server.main
 EOF
 chmod +x "$WRAPPER"
 
@@ -90,7 +95,7 @@ LEAK="$(jq '[.result.tools[] | select(.annotations.readOnlyHint != true)] | leng
 pass "read-only mode: $RO_COUNT tools, no mutating tool leaked"
 
 echo "== http: auth and origin enforcement =="
-MCP_API_KEY="$TOKEN" "$PYTHON" -m src.main -t streamable-http --port "$HTTP_PORT" \
+MCP_API_KEY="$TOKEN" "$PYTHON" -m pfsense_mcp_server.main -t streamable-http --port "$HTTP_PORT" \
   > /tmp/inspector-smoke-http.log 2>&1 &
 SERVER_PID=$!
 trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT

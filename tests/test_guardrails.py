@@ -2,7 +2,7 @@
 rate limiting, input sanitization, dry-run, and rollback tracking."""
 
 
-from src.guardrails import (
+from pfsense_mcp_server.guardrails import (
     RiskLevel,
     build_approval_request,
     build_dry_run_response,
@@ -267,8 +267,8 @@ class TestCheckGuardrails:
 
 
 async def test_guardrail_status_reports_effective_limits(monkeypatch):
-    from src import guardrails
-    from src.tools.utility import get_guardrail_status
+    from pfsense_mcp_server import guardrails
+    from pfsense_mcp_server.tools.utility import get_guardrail_status
 
     monkeypatch.setattr(guardrails._update_limiter, "max_ops", 7)
     result = await get_guardrail_status()

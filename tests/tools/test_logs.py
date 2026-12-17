@@ -1,9 +1,9 @@
-"""Unit tests for log tools (src/tools/logs.py)."""
+"""Unit tests for log tools (src/pfsense_mcp_server/tools/logs.py)."""
 
 import httpx
 import pytest
 
-from src.tools.logs import (
+from pfsense_mcp_server.tools.logs import (
     _is_oom_error,
     analyze_blocked_traffic,
     get_firewall_log,

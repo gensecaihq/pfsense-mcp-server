@@ -1,6 +1,6 @@
-"""Unit tests for NAT tools (src/tools/nat.py)."""
+"""Unit tests for NAT tools (src/pfsense_mcp_server/tools/nat.py)."""
 
-from src.tools.nat import (
+from pfsense_mcp_server.tools.nat import (
     create_nat_port_forward,
     delete_nat_port_forward,
     search_nat_port_forwards,

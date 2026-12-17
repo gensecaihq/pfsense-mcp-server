@@ -7,8 +7,11 @@ regdhcp/regdhcpstatic), DHCP sent dnsserver as a bare string (upstream array),
 and the access-list tools sent aclname/aclaction/descr (upstream
 name/action/description with space-separated action values).
 """
-from src.tools.dhcp import create_dhcp_static_mapping, update_dhcp_server_config
-from src.tools.dns_resolver import (
+from pfsense_mcp_server.tools.dhcp import (
+    create_dhcp_static_mapping,
+    update_dhcp_server_config,
+)
+from pfsense_mcp_server.tools.dns_resolver import (
     create_dns_access_list,
     update_dns_access_list,
     update_dns_resolver_settings,

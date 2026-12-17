@@ -1,6 +1,6 @@
 """Tests for two guardrail-honesty fixes: rollback-capture failures are
 surfaced (not silently swallowed), and export_* tools are treated as writes."""
-from src.guardrails import RiskLevel, classify_risk
+from pfsense_mcp_server.guardrails import RiskLevel, classify_risk
 
 
 class TestExportReclassified:
@@ -19,7 +19,7 @@ class TestRollbackHonesty:
         self, mock_client, mock_make_request
     ):
         """A HIGH-risk tool whose rollback capture yields nothing must say so."""
-        from src.tools.firewall import delete_firewall_rule
+        from pfsense_mcp_server.tools.firewall import delete_firewall_rule
 
         assert classify_risk("delete_firewall_rule") == RiskLevel.HIGH
         # Every API call (config-history lookup AND the delete) returns no data,
@@ -33,7 +33,7 @@ class TestRollbackHonesty:
     async def test_backup_attached_when_revision_available(
         self, mock_client, mock_make_request
     ):
-        from src.tools.firewall import delete_firewall_rule
+        from pfsense_mcp_server.tools.firewall import delete_firewall_rule
 
         mock_make_request.return_value = {"data": [{"id": 42, "time": "t", "description": "d"}]}
         result = await delete_firewall_rule(rule_id=0, confirm=True)

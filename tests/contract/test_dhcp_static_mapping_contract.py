@@ -6,7 +6,10 @@ framework silently drops unknown request keys, so a misspelled field name here
 would look like success while the reservation kept the package defaults. These
 assert the wire names and types against the vendored contract.
 """
-from src.tools.dhcp import create_dhcp_static_mapping, update_dhcp_static_mapping
+from pfsense_mcp_server.tools.dhcp import (
+    create_dhcp_static_mapping,
+    update_dhcp_static_mapping,
+)
 from tests.contract.schema import assert_payload_valid, capture_call
 
 

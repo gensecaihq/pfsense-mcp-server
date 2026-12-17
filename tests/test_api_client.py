@@ -12,8 +12,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import httpx
 import pytest
 
-from src.client import EnhancedPfSenseAPIClient
-from src.helpers import (
+from pfsense_mcp_server.client import EnhancedPfSenseAPIClient
+from pfsense_mcp_server.helpers import (
     create_date_range_filters,
     create_default_sort,
     create_interface_filter,
@@ -21,7 +21,7 @@ from src.helpers import (
     create_pagination,
     validate_port_value,
 )
-from src.models import (
+from pfsense_mcp_server.models import (
     AuthMethod,
     ControlParameters,
     PaginationOptions,

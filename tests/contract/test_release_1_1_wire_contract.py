@@ -8,11 +8,14 @@ models declare strings), ``dnslocalhost`` went out as a bool (an enum of
 nonexistent ``bandwidthtype`` field while omitting the required ``sched`` and
 ``aqm``. BIND record search queried a plural endpoint that does not exist.
 """
-from src.tools.misc_services import update_ssh_settings
-from src.tools.pkg_bind import search_bind_zone_records
-from src.tools.system_advanced import update_email_notification_settings
-from src.tools.system_settings import update_system_dns
-from src.tools.traffic_shaper import create_traffic_limiter, update_traffic_limiter
+from pfsense_mcp_server.tools.misc_services import update_ssh_settings
+from pfsense_mcp_server.tools.pkg_bind import search_bind_zone_records
+from pfsense_mcp_server.tools.system_advanced import update_email_notification_settings
+from pfsense_mcp_server.tools.system_settings import update_system_dns
+from pfsense_mcp_server.tools.traffic_shaper import (
+    create_traffic_limiter,
+    update_traffic_limiter,
+)
 from tests.contract.schema import assert_payload_valid, capture_call
 
 

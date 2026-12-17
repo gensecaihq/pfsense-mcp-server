@@ -1,8 +1,8 @@
-"""Unit tests for utility tools (src/tools/utility.py)."""
+"""Unit tests for utility tools (src/pfsense_mcp_server/tools/utility.py)."""
 
 import pytest
 
-from src.tools.utility import (
+from pfsense_mcp_server.tools.utility import (
     _validate_endpoint,
     disable_hateoas,
     enable_hateoas,

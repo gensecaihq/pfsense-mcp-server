@@ -1,8 +1,8 @@
-"""Unit tests for interface tools (src/tools/interfaces.py)."""
+"""Unit tests for interface tools (src/pfsense_mcp_server/tools/interfaces.py)."""
 
 import inspect
 
-from src.tools.interfaces import (
+from pfsense_mcp_server.tools.interfaces import (
     delete_interface,
     search_interface_configs,
     update_interface,
