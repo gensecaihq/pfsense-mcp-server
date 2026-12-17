@@ -15,10 +15,12 @@ updates:
       #   * fastmcp is pinned <4.0 (4.x = MCP spec 2026-07-28, still beta)
       #   * mcp is pinned <2.0 because fastmcp 3.4.x requires it and mcp 2.0
       #     moved mcp.types (breaks `from mcp.types import ToolAnnotations`)
+      #   update-types alone did not stop it: #98 raised the *lower* bound to
+      #   mcp>=2.3.0 (a range widen), so the excluded versions are explicit.
       - dependency-name: "fastmcp"
-        update-types: ["version-update:semver-major"]
+        versions: [">=4.0.0"]
       - dependency-name: "mcp"
-        update-types: ["version-update:semver-major"]
+        versions: [">=2.0.0"]
 
   # GitHub Actions used in the CI workflow.
   - package-ecosystem: "github-actions"

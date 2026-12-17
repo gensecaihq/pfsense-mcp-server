@@ -9,9 +9,39 @@ from mcp.types import ToolAnnotations
 # DHCP Address Pools
 # ---------------------------------------------------------------------------
 from ..guardrails import guarded, rate_limited
-from ..helpers import create_default_sort, create_pagination, sanitize_description
+from ..helpers import create_default_sort, create_pagination
 from ..models import ControlParameters, QueryFilter
 from ..server import get_api_client, logger, mcp
+
+
+async def _resolve_child_parent_id(
+    client, list_endpoint: str, obj_id: int, kind: str, interface: Optional[str]
+) -> str:
+    """Return the parent_id (DHCP interface) for a DHCP child object.
+
+    Address pools and custom options are children of the per-interface
+    DHCPServer model, so pfSense requires parent_id on PATCH/DELETE (#79).
+    IDs are per-interface array indices: the same ID can exist on several
+    interfaces, so an explicit ``interface`` wins and an ambiguous lookup is
+    refused rather than guessed.
+    """
+    if interface:
+        return interface
+    result = await client.crud_list(
+        list_endpoint, filters=[QueryFilter("id", str(obj_id))]
+    )
+    parents = sorted({
+        str(item["parent_id"]) for item in (result.get("data") or [])
+        if str(item.get("id")) == str(obj_id) and item.get("parent_id")
+    })
+    if not parents:
+        raise ValueError(f"DHCP {kind} with ID {obj_id} not found")
+    if len(parents) > 1:
+        raise ValueError(
+            f"DHCP {kind} ID {obj_id} is ambiguous — it exists on interfaces: "
+            f"{', '.join(parents)}. Pass the interface explicitly."
+        )
+    return parents[0]
 
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False))
@@ -68,7 +98,6 @@ async def create_dhcp_address_pool(
     parent_id: str,
     range_from: str,
     range_to: str,
-    descr: Optional[str] = None,
     apply_immediately: bool = True,
 ) -> Dict:
     """Create a DHCP address pool for an interface
@@ -77,7 +106,6 @@ async def create_dhcp_address_pool(
         parent_id: Parent interface (e.g., 'lan', 'opt1')
         range_from: Start IP address of the pool range
         range_to: End IP address of the pool range
-        descr: Optional description
         apply_immediately: Whether to apply changes immediately
     """
     client = get_api_client()
@@ -87,9 +115,6 @@ async def create_dhcp_address_pool(
             "range_from": range_from,
             "range_to": range_to,
         }
-
-        if descr:
-            pool_data["descr"] = sanitize_description(descr)
 
         control = ControlParameters(apply=apply_immediately)
         result = await client.crud_create(
@@ -115,7 +140,7 @@ async def update_dhcp_address_pool(
     pool_id: int,
     range_from: Optional[str] = None,
     range_to: Optional[str] = None,
-    descr: Optional[str] = None,
+    interface: Optional[str] = None,
     apply_immediately: bool = True,
 ) -> Dict:
     """Update an existing DHCP address pool by ID
@@ -124,7 +149,9 @@ async def update_dhcp_address_pool(
         pool_id: Address pool ID (from search_dhcp_address_pools)
         range_from: Start IP address of the pool range
         range_to: End IP address of the pool range
-        descr: Description
+        interface: Interface the pool belongs to (its parent_id, e.g. 'lan').
+            Looked up from pool_id if omitted; required when the ID exists on
+            more than one interface.
         apply_immediately: Whether to apply changes immediately
     """
     client = get_api_client()
@@ -135,12 +162,13 @@ async def update_dhcp_address_pool(
             updates["range_from"] = range_from
         if range_to is not None:
             updates["range_to"] = range_to
-        if descr is not None:
-            updates["descr"] = sanitize_description(descr)
 
         if not updates:
             return {"success": False, "error": "No fields to update - provide at least one field"}
 
+        updates["parent_id"] = await _resolve_child_parent_id(
+            client, "/services/dhcp_server/address_pools", pool_id, "address pool", interface
+        )
         control = ControlParameters(apply=apply_immediately)
         result = await client.crud_update(
             "/services/dhcp_server/address_pool", pool_id, updates, control
@@ -150,7 +178,7 @@ async def update_dhcp_address_pool(
             "success": True,
             "message": f"DHCP address pool {pool_id} updated",
             "pool_id": pool_id,
-            "fields_updated": list(updates.keys()),
+            "fields_updated": [k for k in updates if k != "parent_id"],
             "applied": apply_immediately,
             "result": result.get("data", result),
             "links": client.extract_links(result),
@@ -165,6 +193,7 @@ async def update_dhcp_address_pool(
 @guarded
 async def delete_dhcp_address_pool(
     pool_id: int,
+    interface: str,
     apply_immediately: bool = True,
     confirm: bool = False,
     dry_run: bool = False,
@@ -173,6 +202,8 @@ async def delete_dhcp_address_pool(
 
     Args:
         pool_id: Address pool ID (from search_dhcp_address_pools)
+        interface: Interface the pool belongs to (its parent_id, e.g. 'lan').
+            Required: pool IDs are per-interface indices.
         apply_immediately: Whether to apply changes immediately
         confirm: Must be set to True to execute. Safety gate for destructive operations.
         dry_run: If True, preview the operation without executing.
@@ -181,7 +212,8 @@ async def delete_dhcp_address_pool(
     try:
         control = ControlParameters(apply=apply_immediately)
         result = await client.crud_delete(
-            "/services/dhcp_server/address_pool", pool_id, control
+            "/services/dhcp_server/address_pool", pool_id, control,
+            extra_data={"parent_id": interface},
         )
 
         return {
@@ -304,6 +336,7 @@ async def update_dhcp_custom_option(
     number: Optional[int] = None,
     type: Optional[str] = None,
     value: Optional[str] = None,
+    interface: Optional[str] = None,
     apply_immediately: bool = True,
 ) -> Dict:
     """Update an existing DHCP custom option by ID
@@ -313,6 +346,9 @@ async def update_dhcp_custom_option(
         number: DHCP option number
         type: Option type
         value: Option value
+        interface: Interface the option belongs to (its parent_id, e.g. 'lan').
+            Looked up from option_id if omitted; required when the ID exists
+            on more than one interface.
         apply_immediately: Whether to apply changes immediately
     """
     client = get_api_client()
@@ -329,6 +365,9 @@ async def update_dhcp_custom_option(
         if not updates:
             return {"success": False, "error": "No fields to update - provide at least one field"}
 
+        updates["parent_id"] = await _resolve_child_parent_id(
+            client, "/services/dhcp_server/custom_options", option_id, "custom option", interface
+        )
         control = ControlParameters(apply=apply_immediately)
         result = await client.crud_update(
             "/services/dhcp_server/custom_option", option_id, updates, control
@@ -338,7 +377,7 @@ async def update_dhcp_custom_option(
             "success": True,
             "message": f"DHCP custom option {option_id} updated",
             "option_id": option_id,
-            "fields_updated": list(updates.keys()),
+            "fields_updated": [k for k in updates if k != "parent_id"],
             "applied": apply_immediately,
             "result": result.get("data", result),
             "links": client.extract_links(result),
@@ -353,6 +392,7 @@ async def update_dhcp_custom_option(
 @guarded
 async def delete_dhcp_custom_option(
     option_id: int,
+    interface: str,
     apply_immediately: bool = True,
     confirm: bool = False,
     dry_run: bool = False,
@@ -361,6 +401,8 @@ async def delete_dhcp_custom_option(
 
     Args:
         option_id: Custom option ID (from search_dhcp_custom_options)
+        interface: Interface the option belongs to (its parent_id, e.g. 'lan').
+            Required: option IDs are per-interface indices.
         apply_immediately: Whether to apply changes immediately
         confirm: Must be set to True to execute. Safety gate for destructive operations.
         dry_run: If True, preview the operation without executing.
@@ -369,7 +411,8 @@ async def delete_dhcp_custom_option(
     try:
         control = ControlParameters(apply=apply_immediately)
         result = await client.crud_delete(
-            "/services/dhcp_server/custom_option", option_id, control
+            "/services/dhcp_server/custom_option", option_id, control,
+            extra_data={"parent_id": interface},
         )
 
         return {

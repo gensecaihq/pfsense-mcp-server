@@ -4,10 +4,12 @@ from src.tools.pkg_acme import (
     create_acme_certificate,
     issue_acme_certificate,
     manage_acme_certificate_domain,
+    register_acme_account_key,
     renew_acme_certificate,
     search_acme_certificate_domains,
     update_acme_certificate,
 )
+from tests.contract.schema import assert_payload_valid
 
 _create_acme_certificate = create_acme_certificate
 _update_acme_certificate = update_acme_certificate
@@ -15,6 +17,7 @@ _search_acme_certificate_domains = search_acme_certificate_domains
 _manage_acme_certificate_domain = manage_acme_certificate_domain
 _issue_acme_certificate = issue_acme_certificate
 _renew_acme_certificate = renew_acme_certificate
+_register_acme_account_key = register_acme_account_key
 
 
 # ---------------------------------------------------------------------------
@@ -251,3 +254,33 @@ class TestRenewAcmeCertificate:
         mock_make_request.side_effect = Exception("boom")
         result = await _renew_acme_certificate(id=0)
         assert result["success"] is False
+
+
+# ---------------------------------------------------------------------------
+# register_acme_account_key
+# Regression (#96): the register endpoint requires the account key's `name`;
+# sending `id` fails with "Field `name` is required."
+# ---------------------------------------------------------------------------
+
+class TestRegisterAcmeAccountKey:
+    async def test_resolves_id_to_name(self, mock_client, mock_make_request):
+        mock_make_request.side_effect = [
+            {"data": [{"id": 0, "name": "letsencrypt-prod"}]},  # name lookup
+            {"data": {"name": "letsencrypt-prod", "status": "registered"}},
+        ]
+        result = await _register_acme_account_key(id=0)
+        assert result["success"] is True
+        assert result["account_key_name"] == "letsencrypt-prod"
+        lookup = mock_make_request.call_args_list[0]
+        endpoint = lookup.args[1] if len(lookup.args) > 1 else lookup.kwargs["endpoint"]
+        assert endpoint == "/services/acme/account_keys"
+        assert_payload_valid(mock_make_request, require_create=True)
+        register_call = mock_make_request.call_args_list[1]
+        data = register_call.kwargs.get("data") or register_call[1].get("data")
+        assert data == {"name": "letsencrypt-prod"}
+
+    async def test_account_key_not_found(self, mock_client, mock_make_request):
+        mock_make_request.return_value = {"data": []}
+        result = await _register_acme_account_key(id=7)
+        assert result["success"] is False
+        assert "not found" in result["error"]
