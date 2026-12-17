@@ -14,36 +14,6 @@ from ..models import ControlParameters, QueryFilter
 from ..server import get_api_client, logger, mcp
 
 
-async def _resolve_child_parent_id(
-    client, list_endpoint: str, obj_id: int, kind: str, interface: Optional[str]
-) -> str:
-    """Return the parent_id (DHCP interface) for a DHCP child object.
-
-    Address pools and custom options are children of the per-interface
-    DHCPServer model, so pfSense requires parent_id on PATCH/DELETE (#79).
-    IDs are per-interface array indices: the same ID can exist on several
-    interfaces, so an explicit ``interface`` wins and an ambiguous lookup is
-    refused rather than guessed.
-    """
-    if interface:
-        return interface
-    result = await client.crud_list(
-        list_endpoint, filters=[QueryFilter("id", str(obj_id))]
-    )
-    parents = sorted({
-        str(item["parent_id"]) for item in (result.get("data") or [])
-        if str(item.get("id")) == str(obj_id) and item.get("parent_id")
-    })
-    if not parents:
-        raise ValueError(f"DHCP {kind} with ID {obj_id} not found")
-    if len(parents) > 1:
-        raise ValueError(
-            f"DHCP {kind} ID {obj_id} is ambiguous — it exists on interfaces: "
-            f"{', '.join(parents)}. Pass the interface explicitly."
-        )
-    return parents[0]
-
-
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False))
 async def search_dhcp_address_pools(
     parent_id: Optional[str] = None,
@@ -138,20 +108,19 @@ async def create_dhcp_address_pool(
 @rate_limited
 async def update_dhcp_address_pool(
     pool_id: int,
+    interface: str,
     range_from: Optional[str] = None,
     range_to: Optional[str] = None,
-    interface: Optional[str] = None,
     apply_immediately: bool = True,
 ) -> Dict:
     """Update an existing DHCP address pool by ID
 
     Args:
         pool_id: Address pool ID (from search_dhcp_address_pools)
+        interface: Interface the pool belongs to (its parent_id, e.g. 'lan').
+            Required: pool IDs are per-interface indices.
         range_from: Start IP address of the pool range
         range_to: End IP address of the pool range
-        interface: Interface the pool belongs to (its parent_id, e.g. 'lan').
-            Looked up from pool_id if omitted; required when the ID exists on
-            more than one interface.
         apply_immediately: Whether to apply changes immediately
     """
     client = get_api_client()
@@ -166,9 +135,7 @@ async def update_dhcp_address_pool(
         if not updates:
             return {"success": False, "error": "No fields to update - provide at least one field"}
 
-        updates["parent_id"] = await _resolve_child_parent_id(
-            client, "/services/dhcp_server/address_pools", pool_id, "address pool", interface
-        )
+        updates["parent_id"] = interface
         control = ControlParameters(apply=apply_immediately)
         result = await client.crud_update(
             "/services/dhcp_server/address_pool", pool_id, updates, control
@@ -333,22 +300,21 @@ async def create_dhcp_custom_option(
 @rate_limited
 async def update_dhcp_custom_option(
     option_id: int,
+    interface: str,
     number: Optional[int] = None,
     type: Optional[str] = None,
     value: Optional[str] = None,
-    interface: Optional[str] = None,
     apply_immediately: bool = True,
 ) -> Dict:
     """Update an existing DHCP custom option by ID
 
     Args:
         option_id: Custom option ID (from search_dhcp_custom_options)
+        interface: Interface the option belongs to (its parent_id, e.g. 'lan').
+            Required: option IDs are per-interface indices.
         number: DHCP option number
         type: Option type
         value: Option value
-        interface: Interface the option belongs to (its parent_id, e.g. 'lan').
-            Looked up from option_id if omitted; required when the ID exists
-            on more than one interface.
         apply_immediately: Whether to apply changes immediately
     """
     client = get_api_client()
@@ -365,9 +331,7 @@ async def update_dhcp_custom_option(
         if not updates:
             return {"success": False, "error": "No fields to update - provide at least one field"}
 
-        updates["parent_id"] = await _resolve_child_parent_id(
-            client, "/services/dhcp_server/custom_options", option_id, "custom option", interface
-        )
+        updates["parent_id"] = interface
         control = ControlParameters(apply=apply_immediately)
         result = await client.crud_update(
             "/services/dhcp_server/custom_option", option_id, updates, control

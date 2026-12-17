@@ -1,4 +1,4 @@
-"""The pre-src-layout launch commands keep working from a clone.
+"""Pre-src-layout workflows keep working from a clone.
 
 MCP client configs written for releases up to 1.1.0 run ``python -m src.main``
 (or ``python -m src``) with the repo root as cwd. ``src/main.py`` and
@@ -36,3 +36,11 @@ def test_legacy_module_launch(module):
     assert proc.returncode == 0, proc.stderr
     assert "pfSense MCP Server" in proc.stdout
     assert "DEPRECATED" in proc.stderr
+
+
+def test_dotenv_loaded_from_clone_root():
+    """server.py moved one level deeper with the src-layout; the documented
+    clone-root .env must still be the one it loads."""
+    from pfsense_mcp_server import server
+
+    assert server.env_path == _REPO_ROOT / ".env"

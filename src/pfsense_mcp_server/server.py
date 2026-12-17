@@ -12,8 +12,10 @@ from .client import EnhancedPfSenseAPIClient
 from .helpers import env_bool
 from .models import AuthMethod, PfSenseVersion
 
-# Load environment variables from .env file
-project_root = Path(__file__).parent.parent
+# Load environment variables from the clone-root .env file. This module lives
+# at src/pfsense_mcp_server/server.py, so the repo root is three levels up.
+# load_dotenv does not override variables already exported in the environment.
+project_root = Path(__file__).resolve().parents[2]
 env_path = project_root / ".env"
 load_dotenv(dotenv_path=env_path)
 

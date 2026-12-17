@@ -20,41 +20,21 @@ def _sent(mock_make_request) -> tuple[str, str, dict]:
 
 
 class TestUpdateDhcpAddressPool:
-    async def test_explicit_interface_sent_as_parent_id(self, mock_client, mock_make_request):
+    async def test_interface_sent_as_parent_id(self, mock_client, mock_make_request):
         mock_make_request.return_value = {"data": {}}
-        result = await update_dhcp_address_pool(pool_id=0, range_to="192.168.1.250", interface="lan")
+        result = await update_dhcp_address_pool(pool_id=0, interface="lan", range_to="192.168.1.250")
         assert result["success"] is True
         assert result["fields_updated"] == ["range_to"]
-        assert mock_make_request.call_count == 1  # no lookup needed
+        assert mock_make_request.call_count == 1  # no lookup: the caller names the interface
         method, endpoint, data = _sent(mock_make_request)
         assert (method, endpoint) == ("PATCH", "/services/dhcp_server/address_pool")
         assert data == {"range_to": "192.168.1.250", "parent_id": "lan", "id": 0}
         assert_payload_valid(mock_make_request)
 
-    async def test_parent_id_looked_up(self, mock_client, mock_make_request):
-        mock_make_request.side_effect = [
-            {"data": [{"id": 1, "parent_id": "opt1"}]},
-            {"data": {}},
-        ]
-        result = await update_dhcp_address_pool(pool_id=1, range_from="10.0.0.10")
-        assert result["success"] is True
-        _, _, data = _sent(mock_make_request)
-        assert data["parent_id"] == "opt1"
-
-    async def test_ambiguous_id_refused(self, mock_client, mock_make_request):
-        mock_make_request.return_value = {
-            "data": [{"id": 0, "parent_id": "lan"}, {"id": 0, "parent_id": "opt1"}]
-        }
-        result = await update_dhcp_address_pool(pool_id=0, range_from="10.0.0.10")
+    async def test_no_fields_sends_nothing(self, mock_client, mock_make_request):
+        result = await update_dhcp_address_pool(pool_id=0, interface="lan")
         assert result["success"] is False
-        assert "ambiguous" in result["error"]
-        assert mock_make_request.call_count == 1  # never sent the PATCH
-
-    async def test_not_found(self, mock_client, mock_make_request):
-        mock_make_request.return_value = {"data": []}
-        result = await update_dhcp_address_pool(pool_id=9, range_from="10.0.0.10")
-        assert result["success"] is False
-        assert "not found" in result["error"]
+        mock_make_request.assert_not_called()
 
 
 class TestDeleteDhcpAddressPool:
@@ -74,28 +54,25 @@ class TestCreateDhcpAddressPool:
             parent_id="lan", range_from="192.168.1.200", range_to="192.168.1.220"
         )
         assert result["success"] is True
+        method, endpoint, data = _sent(mock_make_request)
+        assert (method, endpoint) == ("POST", "/services/dhcp_server/address_pool")
+        assert data == {
+            "parent_id": "lan", "range_from": "192.168.1.200", "range_to": "192.168.1.220",
+        }
         assert_payload_valid(mock_make_request, require_create=True)
 
 
 class TestUpdateDhcpCustomOption:
-    async def test_explicit_interface_sent_as_parent_id(self, mock_client, mock_make_request):
+    async def test_interface_sent_as_parent_id(self, mock_client, mock_make_request):
         mock_make_request.return_value = {"data": {}}
-        result = await update_dhcp_custom_option(option_id=0, value="10.0.0.1", interface="lan")
+        result = await update_dhcp_custom_option(option_id=3, interface="opt1", value="10.0.0.1")
         assert result["success"] is True
+        assert result["fields_updated"] == ["value"]
+        assert mock_make_request.call_count == 1
         method, endpoint, data = _sent(mock_make_request)
         assert (method, endpoint) == ("PATCH", "/services/dhcp_server/custom_option")
-        assert data == {"value": "10.0.0.1", "parent_id": "lan", "id": 0}
+        assert data == {"value": "10.0.0.1", "parent_id": "opt1", "id": 3}
         assert_payload_valid(mock_make_request)
-
-    async def test_parent_id_looked_up(self, mock_client, mock_make_request):
-        mock_make_request.side_effect = [
-            {"data": [{"id": 3, "parent_id": "lan"}]},
-            {"data": {}},
-        ]
-        result = await update_dhcp_custom_option(option_id=3, number=66)
-        assert result["success"] is True
-        _, _, data = _sent(mock_make_request)
-        assert data["parent_id"] == "lan"
 
 
 class TestDeleteDhcpCustomOption:

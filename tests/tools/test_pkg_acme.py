@@ -263,24 +263,32 @@ class TestRenewAcmeCertificate:
 # ---------------------------------------------------------------------------
 
 class TestRegisterAcmeAccountKey:
+    @staticmethod
+    def _assert_lookup(call, key_id):
+        method = call.args[0] if call.args else call.kwargs["method"]
+        endpoint = call.args[1] if len(call.args) > 1 else call.kwargs["endpoint"]
+        assert (method, endpoint) == ("GET", "/services/acme/account_keys")
+        filters = call.kwargs.get("filters") or []
+        assert [(f.field, f.value) for f in filters] == [("id", str(key_id))]
+
     async def test_resolves_id_to_name(self, mock_client, mock_make_request):
         mock_make_request.side_effect = [
-            {"data": [{"id": 0, "name": "letsencrypt-prod"}]},  # name lookup
+            {"data": [{"id": 2, "name": "letsencrypt-prod"}]},  # name lookup
             {"data": {"name": "letsencrypt-prod", "status": "registered"}},
         ]
-        result = await _register_acme_account_key(id=0)
+        result = await _register_acme_account_key(id=2)
         assert result["success"] is True
         assert result["account_key_name"] == "letsencrypt-prod"
-        lookup = mock_make_request.call_args_list[0]
-        endpoint = lookup.args[1] if len(lookup.args) > 1 else lookup.kwargs["endpoint"]
-        assert endpoint == "/services/acme/account_keys"
+        self._assert_lookup(mock_make_request.call_args_list[0], 2)
         assert_payload_valid(mock_make_request, require_create=True)
         register_call = mock_make_request.call_args_list[1]
-        data = register_call.kwargs.get("data") or register_call[1].get("data")
-        assert data == {"name": "letsencrypt-prod"}
+        assert register_call.args[:2] == ("POST", "/services/acme/account_key/register")
+        assert register_call.kwargs["data"] == {"name": "letsencrypt-prod"}
 
     async def test_account_key_not_found(self, mock_client, mock_make_request):
         mock_make_request.return_value = {"data": []}
         result = await _register_acme_account_key(id=7)
         assert result["success"] is False
         assert "not found" in result["error"]
+        assert mock_make_request.call_count == 1  # never attempted the register POST
+        self._assert_lookup(mock_make_request.call_args_list[0], 7)
