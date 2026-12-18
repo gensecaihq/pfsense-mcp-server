@@ -11,6 +11,9 @@ os.environ["PFSENSE_URL"] = "https://192.0.2.1"
 os.environ["PFSENSE_API_KEY"] = "test-key"
 os.environ["AUTH_METHOD"] = "api_key"
 os.environ["VERIFY_SSL"] = "false"
+# Pin the log line cap to its default: a raised MCP_MAX_LOG_LINES in the
+# developer's shell or clone-root .env would otherwise change capped results.
+os.environ["MCP_MAX_LOG_LINES"] = "50"
 
 from pfsense_mcp_server.client import EnhancedPfSenseAPIClient  # noqa: E402
 from pfsense_mcp_server.models import AuthMethod, PfSenseVersion  # noqa: E402
