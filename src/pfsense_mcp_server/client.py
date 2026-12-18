@@ -49,7 +49,7 @@ class EnhancedPfSenseAPIClient:
         api_key: Optional[str] = None,
         verify_ssl: bool = True,
         timeout: int = 30,
-        version: PfSenseVersion = PfSenseVersion.CE_2_8_1,
+        version: PfSenseVersion = PfSenseVersion.CE_2_9_2,
         enable_hateoas: bool = False,
         ca_file: Optional[str] = None,
     ):

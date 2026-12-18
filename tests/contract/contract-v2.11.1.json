@@ -1,7 +1,7 @@
 {
  "_meta": {
   "endpoint_count": 233,
-  "pkg_restapi_version": "v2.10.2",
+  "pkg_restapi_version": "v2.11.1",
   "source": "pfrest/pfSense-pkg-RESTAPI openapi.json"
  },
  "endpoints": {
@@ -1151,6 +1151,32 @@
     "descr": {
      "type": "string"
     },
+    "dhcp6_ia_pd_len": {
+     "enum": [
+      "none",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+     ],
+     "type": "string"
+    },
+    "dhcp6prefixonly": {
+     "type": "boolean"
+    },
     "dhcphostname": {
      "type": "string"
     },
@@ -1802,6 +1828,9 @@
      "type": "string"
     },
     "azuredns_clientsecret": {
+     "type": "string"
+    },
+    "azuredns_managedidentity": {
      "type": "string"
     },
     "azuredns_subscriptionid": {
@@ -5088,17 +5117,10 @@
   },
   "PATCH /api/v2/services/haproxy/frontend/address": {
    "properties": {
-    "exaddr_advanced": {
+    "extaddr": {
      "type": "string"
     },
-    "extaddr": {
-     "enum": [
-      "custom",
-      "any_ipv4",
-      "any_ipv6",
-      "localhost_ipv4",
-      "localhost_ipv6"
-     ],
+    "extaddr_advanced": {
      "type": "string"
     },
     "extaddr_custom": {
@@ -8238,6 +8260,7 @@
     "interface",
     "ipprotocol",
     "source",
+    "tracker",
     "type"
    ]
   },
@@ -8939,6 +8962,32 @@
     "descr": {
      "type": "string"
     },
+    "dhcp6_ia_pd_len": {
+     "enum": [
+      "none",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+     ],
+     "type": "string"
+    },
+    "dhcp6prefixonly": {
+     "type": "boolean"
+    },
     "dhcphostname": {
      "type": "string"
     },
@@ -9599,6 +9648,9 @@
      "type": "string"
     },
     "azuredns_clientsecret": {
+     "type": "string"
+    },
+    "azuredns_managedidentity": {
      "type": "string"
     },
     "azuredns_subscriptionid": {
@@ -12314,17 +12366,10 @@
   },
   "POST /api/v2/services/haproxy/frontend/address": {
    "properties": {
-    "exaddr_advanced": {
+    "extaddr": {
      "type": "string"
     },
-    "extaddr": {
-     "enum": [
-      "custom",
-      "any_ipv4",
-      "any_ipv6",
-      "localhost_ipv4",
-      "localhost_ipv6"
-     ],
+    "extaddr_advanced": {
      "type": "string"
     },
     "extaddr_custom": {

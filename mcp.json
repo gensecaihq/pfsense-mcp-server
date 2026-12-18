@@ -10,7 +10,7 @@
       "env": {
         "PYTHONPATH": "src",
         "PFSENSE_URL": "https://your-pfsense.local",
-        "PFSENSE_VERSION": "CE_2_8_1",
+        "PFSENSE_VERSION": "CE_2_9_2",
         "AUTH_METHOD": "api_key",
         "PFSENSE_API_KEY": "your-api-key",
         "VERIFY_SSL": "true",
