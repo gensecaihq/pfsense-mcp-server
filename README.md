@@ -248,17 +248,26 @@ See [SECURITY.md](SECURITY.md) for the vulnerability-disclosure policy and deplo
 | pfSense CE 2.8.0 | [v2.7.3](https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/tag/v2.7.3) (legacy) | Legacy |
 | pfSense Plus 24.11 | [v2.7.3](https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/tag/v2.7.3) (legacy) | Legacy |
 
-"Supported" follows [Netgate's release table](https://docs.netgate.com/pfsense/en/latest/releases/versions.html): only CE 2.9.x and Plus 26.07.x are currently supported there. Plus 26.10 is announced but not yet released.
+"Supported" follows [Netgate's release table](https://docs.netgate.com/pfsense/en/latest/releases/versions.html): only CE 2.9.x and Plus 26.07.x are currently supported there. **pfSense 26.10** (the single merged edition) is not supported here yet: pkg-RESTAPI has no build for it.
 
 Requires the [pfSense REST API v2 package](https://github.com/pfrest/pfSense-pkg-RESTAPI) by [jaredhendrickson13](https://github.com/jaredhendrickson13). v2.11.1 ships builds for every "latest" row above; CE 2.9.1/2.9.2 and Plus 26.07.1/26.07.2 need v2.11.1+, and CE 2.9.0 / Plus 26.07 need v2.10.1+. v2.7.3 is the last release with builds for CE 2.8.0 and Plus 24.11/25.11.
 
-> **Upstream status:** pkg-RESTAPI is in **maintenance mode**
-> ([announcement](https://github.com/pfrest/pfSense-pkg-RESTAPI/discussions/962), 2026-10-30).
-> Netgate is re-converging CE and Plus around a Go-based controller with a built-in
-> API, and plans to remove PHP from pfSense at some point after 26.10. The package
-> needs PHP, so it will stop working on releases without it. Until then it gets
-> bug-fix, security and compatibility releases. This server targets pkg-RESTAPI
-> only, and support for the native pfSense API is not yet planned.
+> **Upstream status (as of 2026-12):**
+> - **pfSense 26.10 merges CE and Plus into one edition**
+>   ([Netgate, "pfSense at 20"](https://www.netgate.com/blog/pfsense-at-20), 2026-10-29).
+>   CE 2.9.x and Plus 26.07.x both upgrade to it directly. Netgate calls the
+>   built-in API "the supported path" for automation built on a third-party
+>   API package, and says the PHP GUI will be removed "with notice, once the
+>   new GUI covers everything it does". No date is given.
+> - **pkg-RESTAPI is in maintenance mode**
+>   ([announcement](https://github.com/pfrest/pfSense-pkg-RESTAPI/discussions/962)).
+>   It still gets bug-fix, security and compatibility releases, but it needs
+>   PHP and stops working once PHP is removed. As of v2.11.1 it has **no
+>   26.10 build**, so this server can't manage 26.10 yet.
+> - This server targets pkg-RESTAPI only. Support for Netgate's built-in API
+>   (e.g. the [`Netgate/pfsense-api`](https://github.com/Netgate/pfsense-api)
+>   OpenAPI spec for the multi-instance management controller) is not yet
+>   planned.
 
 > **Security note:** run REST API package **v2.10.0+**. It fixes a command-injection
 > flaw in the interface-group endpoints

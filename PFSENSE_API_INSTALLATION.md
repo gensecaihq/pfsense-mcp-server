@@ -18,7 +18,7 @@
 | pfSense CE 2.8.0 | v2.7.3 (legacy) | `pkg-static add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/download/v2.7.3/pfSense-2.8.0-pkg-RESTAPI.pkg` |
 | pfSense Plus 24.11 | v2.7.3 (legacy) | `pkg-static -C /dev/null add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/download/v2.7.3/pfSense-24.11-pkg-RESTAPI.pkg` |
 
-Netgate currently supports only CE 2.9.x and Plus 26.07.x; the CE 2.8.1 / Plus 26.03.x / 25.11.1 builds still exist but those pfSense releases are past Netgate support. pkg-RESTAPI itself is in maintenance mode (see the README's "Upstream status" note).
+Netgate currently supports only CE 2.9.x and Plus 26.07.x; the CE 2.8.1 / Plus 26.03.x / 25.11.1 builds still exist but those pfSense releases are past Netgate support. pkg-RESTAPI has no build for pfSense 26.10 (the merged CE/Plus edition) and is in maintenance mode; see the README's "Upstream status" note before upgrading a managed firewall to 26.10.
 
 Only amd64 (64-bit) builds are supported. Check https://github.com/pfrest/pfSense-pkg-RESTAPI/releases for the correct package matching your exact pfSense version.
 
