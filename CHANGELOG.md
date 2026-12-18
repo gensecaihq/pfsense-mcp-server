@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-18
+
+Fixes three tools that reported success or failed outright on every call. Adds the
+latest pfSense releases (CE 2.9.2, Plus 26.07.2) and REST API package v2.11.1, and
+repackages the server as `pfsense_mcp_server`. Still 332 tools (131 in read-only
+mode); the test suite grew from 661 to 674.
+
+### Upgrade notes
+
+- **DHCP address-pool and custom-option update/delete tools now require
+  `interface`** (`update_dhcp_address_pool`, `update_dhcp_custom_option`,
+  `delete_dhcp_address_pool`, `delete_dhcp_custom_option`). Without it the API
+  rejected these calls, so no working caller is affected, but the argument
+  is now required.
+- **`create_dhcp_address_pool` / `update_dhcp_address_pool` no longer accept
+  `descr`.** pfSense dropped it silently.
+- **MCP client configs that run `python -m src.main` still work** but print a
+  deprecation notice. Switch to the `pfsense-mcp-server` console script, or
+  `PYTHONPATH=src python -m pfsense_mcp_server.main` from a clone. Code that
+  imported `src.*` must import `pfsense_mcp_server.*`.
+- **REST API package v2.11.1 is needed for CE 2.9.1 / 2.9.2 and Plus 26.07.1 /
+  26.07.2.** pfSense 26.10 is not supported (no package build exists yet).
+
 ### Added
 
 - **pfSense CE 2.9.1 / 2.9.2 and Plus 26.07.1 / 26.07.2.** `PFSENSE_VERSION` accepts `CE_2_9_1`, `CE_2_9_2`, `PLUS_26_07_1` and `PLUS_26_07_2`. These need REST API package v2.11.1, which added builds for them. All existing values keep working. The default moves from `CE_2_8_1`, which Netgate no longer supports, to `CE_2_9_2`. The value is informational and gates no behavior.
@@ -17,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`update_webgui_settings(ssl_certref=...)` reported success without changing the certificate** (#97). It sent the field as `ssl-certref`, which the REST API silently drops on PATCH; the API field is `sslcertref`. Now covered by a wire-contract test.
 - **`register_acme_account_key` always failed with `400 FIELD_IS_REQUIRED`** (#96). The register endpoint keys off the account key's `name`, not its `id`; the tool now resolves the id to the name (the same fix 1.1.0 made for `issue_acme_certificate` / `renew_acme_certificate`) and sends `{"name": ...}`.
+- **`make push` / `make deploy` failed** because `make build` only produced `pfsense-mcp:latest` and push tagged from `pfsense-mcp:<version>`. `make build` now also tags the versioned image.
 - **DHCP address-pool and custom-option update/delete tools omitted the required `parent_id`** (#79). The vendored v2.10.2 contract lists `parent_id` as required on PATCH for both child models. `update_dhcp_address_pool`, `update_dhcp_custom_option`, `delete_dhcp_address_pool` and `delete_dhcp_custom_option` now **require** `interface`, as `delete_dhcp_static_mapping` already did. IDs are per-interface array indices, so the server never guesses the interface from the ID.
 
 ### Changed
@@ -261,6 +285,7 @@ Production-ready MCP server for pfSense firewall management with 327 tools, 9-la
 | pfSense CE 2.8.0 | v2.6.0+ | Supported |
 | pfSense Plus 24.11 | v2.6.0+ | Supported |
 
-[Unreleased]: https://github.com/gensecaihq/pfsense-mcp-server/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/gensecaihq/pfsense-mcp-server/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/gensecaihq/pfsense-mcp-server/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/gensecaihq/pfsense-mcp-server/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/gensecaihq/pfsense-mcp-server/releases/tag/v1.0.0
