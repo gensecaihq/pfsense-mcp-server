@@ -30,6 +30,7 @@ check-env: ## Check required environment variables
 build: ## Build Docker image
 	@echo "$(YELLOW)Building pfSense MCP Server v$(VERSION)...$(NC)"
 	docker compose build --build-arg VERSION=$(VERSION)
+	docker tag $(IMAGE_NAME):latest $(IMAGE_NAME):$(VERSION)
 	@echo "$(GREEN)Build complete$(NC)"
 
 run: check-env ## Run with Docker Compose (HTTP mode)
