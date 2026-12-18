@@ -86,7 +86,7 @@ def get_api_client() -> EnhancedPfSenseAPIClient:
     if api_client is None:
         # Determine version. __members__ includes aliases (e.g. the
         # historical CE_26_03 name for Plus 26.03), so old configs keep working.
-        pf_version = os.getenv("PFSENSE_VERSION", "CE_2_8_1")
+        pf_version = os.getenv("PFSENSE_VERSION", "CE_2_9_2")
         version = PfSenseVersion.__members__.get(pf_version)
         if version is None:
             raise ValueError(

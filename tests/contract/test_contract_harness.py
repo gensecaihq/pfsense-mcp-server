@@ -16,8 +16,8 @@ OVPN_SERVER = "/vpn/openvpn/server"
 
 def test_contract_loads_and_is_pinned():
     contract = load_contract()
-    assert len(contract) > 100  # 233 endpoints in v2.10.2
-    assert CONTRACT_VERSION == "v2.10.2"
+    assert len(contract) > 100  # 233 endpoints in v2.11.1
+    assert CONTRACT_VERSION == "v2.11.1"
     # The OpenVPN server model is present and rich.
     spec = contract_for("POST", OVPN_SERVER)
     assert "caref" in spec["properties"]
@@ -77,3 +77,19 @@ def test_unknown_endpoint_raises():
         assert "No contract entry" in str(e)
     else:
         raise AssertionError("expected AssertionError for unknown endpoint")
+
+
+def test_server_defaulted_required_field_is_exempt():
+    """v2.11.x's generated spec lists FirewallRule.tracker as required on POST,
+    but the API defaults it to the current Unix timestamp. Clients must not be
+    pushed into inventing tracker IDs."""
+    rule = "/firewall/rule"
+    assert "tracker" in contract_for("POST", rule)["required"]
+    payload = {
+        "type": "pass", "interface": ["lan"], "ipprotocol": "inet",
+        "source": "any", "destination": "any",
+    }
+    assert missing_required("POST", rule, payload) == []
+    # The exemption is scoped: a genuinely missing field is still reported.
+    del payload["source"]
+    assert missing_required("POST", rule, payload) == ["source"]

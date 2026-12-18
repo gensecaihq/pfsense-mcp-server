@@ -4,15 +4,21 @@
 
 | pfSense Version | REST API Package | Install Command |
 |---|---|---|
-| pfSense CE 2.9.0 | v2.10.2 (latest) | `pkg-static add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-2.9.0-pkg-RESTAPI.pkg` |
-| pfSense CE 2.8.1 | v2.10.2 (latest) | `pkg-static add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-2.8.1-pkg-RESTAPI.pkg` |
-| pfSense Plus 26.07 | v2.10.2 (latest) | `pkg-static -C /dev/null add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-26.07-pkg-RESTAPI.pkg` |
-| pfSense Plus 26.03.1 | v2.10.2 (latest) | `pkg-static -C /dev/null add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-26.03.1-pkg-RESTAPI.pkg` |
-| pfSense Plus 26.03 | v2.10.2 (latest) | `pkg-static -C /dev/null add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-26.03-pkg-RESTAPI.pkg` |
-| pfSense Plus 25.11.1 | v2.10.2 (latest) | `pkg-static -C /dev/null add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-25.11.1-pkg-RESTAPI.pkg` |
+| pfSense CE 2.9.2 | v2.11.1 (latest) | `pkg-static add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-2.9.2-pkg-RESTAPI.pkg` |
+| pfSense CE 2.9.1 | v2.11.1 (latest) | `pkg-static add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-2.9.1-pkg-RESTAPI.pkg` |
+| pfSense CE 2.9.0 | v2.11.1 (latest) | `pkg-static add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-2.9.0-pkg-RESTAPI.pkg` |
+| pfSense Plus 26.07.2 | v2.11.1 (latest) | `pkg-static -C /dev/null add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-26.07.2-pkg-RESTAPI.pkg` |
+| pfSense Plus 26.07.1 | v2.11.1 (latest) | `pkg-static -C /dev/null add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-26.07.1-pkg-RESTAPI.pkg` |
+| pfSense Plus 26.07 | v2.11.1 (latest) | `pkg-static -C /dev/null add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-26.07-pkg-RESTAPI.pkg` |
+| pfSense CE 2.8.1 | v2.11.1 (latest) | `pkg-static add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-2.8.1-pkg-RESTAPI.pkg` |
+| pfSense Plus 26.03.1 | v2.11.1 (latest) | `pkg-static -C /dev/null add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-26.03.1-pkg-RESTAPI.pkg` |
+| pfSense Plus 26.03 | v2.11.1 (latest) | `pkg-static -C /dev/null add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-26.03-pkg-RESTAPI.pkg` |
+| pfSense Plus 25.11.1 | v2.11.1 (latest) | `pkg-static -C /dev/null add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-25.11.1-pkg-RESTAPI.pkg` |
 | pfSense Plus 25.11 | v2.7.3 (legacy) | `pkg-static -C /dev/null add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/download/v2.7.3/pfSense-25.11-pkg-RESTAPI.pkg` |
 | pfSense CE 2.8.0 | v2.7.3 (legacy) | `pkg-static add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/download/v2.7.3/pfSense-2.8.0-pkg-RESTAPI.pkg` |
 | pfSense Plus 24.11 | v2.7.3 (legacy) | `pkg-static -C /dev/null add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/download/v2.7.3/pfSense-24.11-pkg-RESTAPI.pkg` |
+
+Netgate currently supports only CE 2.9.x and Plus 26.07.x; the CE 2.8.1 / Plus 26.03.x / 25.11.1 builds still exist but those pfSense releases are past Netgate support. pkg-RESTAPI itself is in maintenance mode (see the README's "Upstream status" note).
 
 Only amd64 (64-bit) builds are supported. Check https://github.com/pfrest/pfSense-pkg-RESTAPI/releases for the correct package matching your exact pfSense version.
 
@@ -28,10 +34,10 @@ Only amd64 (64-bit) builds are supported. Check https://github.com/pfrest/pfSens
 
 ### Step 1: Install the Package
 
-SSH into your pfSense system and run the install command for your version (see table above). Example for CE 2.8.1:
+SSH into your pfSense system and run the install command for your version (see table above). Example for CE 2.9.2:
 
 ```bash
-pkg-static add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-2.8.1-pkg-RESTAPI.pkg
+pkg-static add https://github.com/pfrest/pfSense-pkg-RESTAPI/releases/latest/download/pfSense-2.9.2-pkg-RESTAPI.pkg
 ```
 
 ### Step 2: Verify Installation
@@ -84,9 +90,9 @@ Edit `.env` with your pfSense details. Example using Basic Auth (simplest):
 PFSENSE_URL=https://your-pfsense.local
 PFSENSE_USERNAME=admin
 PFSENSE_PASSWORD=your-password
-# Current: CE_2_8_1, CE_2_9_0, PLUS_25_11_1, PLUS_26_03, PLUS_26_03_1, PLUS_26_07
-# Legacy (still accepted): CE_2_8_0, PLUS_24_11, PLUS_25_11, CE_26_03
-PFSENSE_VERSION=CE_2_8_1
+# Current: CE_2_9_2, CE_2_9_1, CE_2_9_0, PLUS_26_07_2, PLUS_26_07_1, PLUS_26_07
+# Still accepted: CE_2_8_1, PLUS_26_03_1, PLUS_26_03, PLUS_25_11_1, CE_2_8_0, PLUS_24_11, PLUS_25_11, CE_26_03
+PFSENSE_VERSION=CE_2_9_2
 AUTH_METHOD=basic
 VERIFY_SSL=true
 # pfSense's certificate comes from its own CA, which Python does not trust by

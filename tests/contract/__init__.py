@@ -2,5 +2,5 @@
 
 Validates that the JSON payloads the tools send match the real pfSense REST API
 model contract, distilled from the upstream OpenAPI spec (see
-``scripts/generate_contract.py`` and ``contract-v2.10.2.json``).
+``scripts/generate_contract.py`` and ``contract-v2.11.1.json``).
 """

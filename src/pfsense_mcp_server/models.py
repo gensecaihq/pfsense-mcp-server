@@ -6,16 +6,23 @@ from typing import Any, Dict, Optional, Tuple
 
 
 class PfSenseVersion(str, Enum):
-    # Current stable releases (pkg-RESTAPI >= 2.8.x ships builds for these;
-    # CE 2.9.0 and Plus 26.07 need pkg-RESTAPI >= 2.10.1)
-    CE_2_8_1 = "2.8.1"
+    # Informational only: no behavior is gated on it. Support status follows
+    # Netgate's release table (docs.netgate.com .../releases/versions.html).
+    #
+    # Netgate-supported releases; pkg-RESTAPI v2.11.1 ships builds for all.
+    # 2.9.1/2.9.2 and 26.07.1/26.07.2 need v2.11.1+, 2.9.0 / 26.07 v2.10.1+.
+    CE_2_9_2 = "2.9.2"
+    CE_2_9_1 = "2.9.1"
     CE_2_9_0 = "2.9.0"
-    PLUS_25_11_1 = "25.11.1"
-    PLUS_26_03 = "26.03"
-    PLUS_26_03_1 = "26.03.1"
+    PLUS_26_07_2 = "26.07.2"
+    PLUS_26_07_1 = "26.07.1"
     PLUS_26_07 = "26.07"
-    # Older releases, still accepted; the last pkg-RESTAPI release with
-    # builds for them is v2.7.3
+    # Unsupported by Netgate but still built by pkg-RESTAPI v2.11.1
+    CE_2_8_1 = "2.8.1"
+    PLUS_26_03_1 = "26.03.1"
+    PLUS_26_03 = "26.03"
+    PLUS_25_11_1 = "25.11.1"
+    # Legacy: the last pkg-RESTAPI release with builds for these is v2.7.3
     CE_2_8_0 = "2.8.0"
     PLUS_24_11 = "24.11"
     PLUS_25_11 = "25.11"
@@ -23,7 +30,6 @@ class PfSenseVersion(str, Enum):
     # same value as PLUS_26_03, so this is an Enum alias — kept so existing
     # PFSENSE_VERSION=CE_26_03 configs keep working
     CE_26_03 = "26.03"
-
 
 
 class AuthMethod(str, Enum):
