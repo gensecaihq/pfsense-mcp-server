@@ -20,7 +20,7 @@ RUN pip install --no-cache-dir --upgrade pip setuptools wheel && \
 FROM python:3.11-slim
 
 # Labels live in the final stage — set in the builder they were dropped.
-ARG VERSION=1.1.0
+ARG VERSION=1.2.0
 
 LABEL org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.title="pfSense MCP Server" \

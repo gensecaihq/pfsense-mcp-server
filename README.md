@@ -39,7 +39,7 @@ Letting an AI change a production firewall is only safe if the details are right
 - Every change goes through a multi-layer guardrail pipeline.
 - CI runs 661 tests on Python 3.11–3.13, plus an end-to-end MCP protocol test.
 
-**Latest release: [v1.1.0](https://github.com/gensecaihq/pfsense-mcp-server/releases/tag/v1.1.0)** · [Changelog](CHANGELOG.md)
+**Latest release: [v1.2.0](https://github.com/gensecaihq/pfsense-mcp-server/releases/tag/v1.2.0)** · [Changelog](CHANGELOG.md)
 
 > [!TIP]
 > Jump to the [Quick Start](#quick-start). Setup takes about two minutes with `uvx`, and you don't need to clone anything. If this project is useful to you, a ⭐ helps others find it.
@@ -84,7 +84,7 @@ Managing a pfSense firewall means clicking through web UI tabs, remembering fiel
 **Option A: run without cloning (uvx):**
 
 ```bash
-uvx --from git+https://github.com/gensecaihq/pfsense-mcp-server@v1.1.0 pfsense-mcp-server
+uvx --from git+https://github.com/gensecaihq/pfsense-mcp-server@v1.2.0 pfsense-mcp-server
 ```
 
 **Option B: clone for development:**
@@ -108,7 +108,7 @@ Using the installed entry point (Option A):
   "mcpServers": {
     "pfsense": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/gensecaihq/pfsense-mcp-server@v1.1.0", "pfsense-mcp-server"],
+      "args": ["--from", "git+https://github.com/gensecaihq/pfsense-mcp-server@v1.2.0", "pfsense-mcp-server"],
       "env": {
         "PFSENSE_URL": "https://192.168.1.1",
         "AUTH_METHOD": "basic",
