@@ -6,7 +6,12 @@ from typing import Dict, Optional
 import httpx
 from mcp.types import ToolAnnotations
 
-from ..helpers import VALID_LOG_TYPES, parse_filterlog_entry, validate_ip_address
+from ..helpers import (
+    VALID_LOG_TYPES,
+    parse_filterlog_entry,
+    safe_log_lines,
+    validate_ip_address,
+)
 from ..models import QueryFilter
 from ..server import get_api_client, logger, mcp
 
@@ -74,7 +79,7 @@ async def get_firewall_log(
     the pfSense web UI instead.
 
     Args:
-        lines: Number of log lines to retrieve (default 20, max 50)
+        lines: Number of log lines to retrieve (default 20, max set by MCP_MAX_LOG_LINES, default 50)
         action_filter: Filter by action (pass, block, reject)
         interface: Filter by interface (wan, lan, etc.)
         source_ip: Filter by source IP address
@@ -87,7 +92,7 @@ async def get_firewall_log(
         # Do not use the API's text__contains filter here. On pfSense 2.8.1 it
         # can return an old, non-chronological log slice instead of filtering
         # the current stream. Fetch the newest window and filter it locally.
-        safe_lines = max(1, min(lines, 50))
+        safe_lines = safe_log_lines(lines)
         logs = await client.get_firewall_logs(
             lines=safe_lines,
         )
@@ -171,7 +176,7 @@ async def analyze_blocked_traffic(
     the pfSense web UI instead.
 
     Args:
-        limit: Number of recent raw log entries to fetch and analyze (max 50);
+        limit: Number of recent raw log entries to fetch and analyze (max set by MCP_MAX_LOG_LINES, default 50);
             this is not a guaranteed number of blocked entries
         group_by_source: Group results by source IP with threat scoring
     """
@@ -179,7 +184,7 @@ async def analyze_blocked_traffic(
     try:
         # The client fetches a newest window and filters parsed actions locally
         # to avoid pfSense 2.8.1's stale text__contains behavior.
-        safe_limit = max(1, min(limit, 50))
+        safe_limit = safe_log_lines(limit)
         logs = await client.get_blocked_traffic_logs(lines=safe_limit)
         log_data = logs.get("data") or []
 
@@ -325,7 +330,7 @@ async def search_logs_by_ip(
     Args:
         ip_address: IP address to search for
         log_type: Type of logs to search (firewall, system, etc.)
-        lines: Number of newest raw log lines to search (default 50, max 50);
+        lines: Number of newest raw log lines to search (default 50, max set by MCP_MAX_LOG_LINES, default 50);
             no match does not prove there was no older activity
     """
     # Validate IP address format
@@ -336,7 +341,7 @@ async def search_logs_by_ip(
 
     client = get_api_client()
     try:
-        safe_lines = max(1, min(lines, 50))
+        safe_lines = safe_log_lines(lines)
         if log_type == "firewall":
             # The client fetches the newest window and filters locally because
             # server-side text__contains can return stale records on pfSense 2.8.1.

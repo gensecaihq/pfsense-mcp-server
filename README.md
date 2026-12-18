@@ -345,6 +345,7 @@ environments that already run one.
 | `API_TIMEOUT` | | `30` | Request timeout in seconds |
 | `MCP_READ_ONLY` | | `false` | Only expose read-only tools |
 | `MCP_ENABLE_LOG_FILES` | | `true` | Set `false` to remove `get_log_file` (raw `/var/log/*` reads via command sink) |
+| `MCP_MAX_LOG_LINES` | | `50` | Max log lines per request for the REST API log tools (1-10000). The API loads the whole log file into PHP memory (pfSense-pkg-RESTAPI#806), so raise it only if your log files are small (default rotation size: 500 KiB) |
 
 Boolean settings accept `true/false`, `1/0`, `yes/no` or `on/off`. Any other value stops the server at startup rather than guessing, so a typo can't turn off TLS verification.
 

@@ -1,5 +1,6 @@
 """Standalone helper functions for common query patterns and safety guards."""
 
+import functools
 import ipaddress
 import logging
 import os
@@ -12,7 +13,13 @@ logger = logging.getLogger(__name__)
 
 
 # Safety constants
-MAX_LOG_LINES = 50
+# Default cap on log lines per request. The pfSense REST API loads the whole
+# log file into PHP memory before applying the limit (pfSense-pkg-RESTAPI#806),
+# so the conservative default protects firewalls with very large logs.
+# Operators with small logs can raise it with MCP_MAX_LOG_LINES (see below).
+DEFAULT_MAX_LOG_LINES = 50
+# Hard ceiling for MCP_MAX_LOG_LINES, whatever the operator sets.
+LOG_LINES_CEILING = 10000
 
 # Allowlist of valid pfSense REST API v2 log endpoints
 # Maps to /api/v2/status/logs/<type>
@@ -44,6 +51,40 @@ def env_bool(name: str, default: bool) -> bool:
     raise ValueError(
         f"{name}={raw!r} is not a boolean; use one of: "
         "true/false, 1/0, yes/no, on/off"
+    )
+
+
+def env_int(name: str, default: int, minimum: int, maximum: int) -> int:
+    """Read an integer environment variable strictly.
+
+    Unset or empty returns ``default``. A non-integer or out-of-range value
+    raises instead of being silently clamped, so a typo is caught at startup.
+    """
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = int(raw.strip())
+    except ValueError:
+        raise ValueError(
+            f"{name}={raw!r} is not an integer"
+        ) from None
+    if not minimum <= value <= maximum:
+        raise ValueError(
+            f"{name}={value} is out of range ({minimum}-{maximum})"
+        )
+    return value
+
+
+@functools.lru_cache(maxsize=1)
+def max_log_lines() -> int:
+    """Return the per-request log line cap (``MCP_MAX_LOG_LINES``, default 50).
+
+    Read lazily and cached, so a value set in the clone-root ``.env`` file
+    (loaded by ``server.py`` after this module is imported) is honoured.
+    """
+    return env_int(
+        "MCP_MAX_LOG_LINES", DEFAULT_MAX_LOG_LINES, 1, LOG_LINES_CEILING
     )
 
 
@@ -216,8 +257,11 @@ def validate_port_value(value: str, field_name: str = "port") -> Optional[str]:
 
 
 def safe_log_lines(lines: int) -> int:
-    """Cap log lines to prevent pfSense PHP memory exhaustion."""
-    return max(1, min(lines, MAX_LOG_LINES))
+    """Cap log lines to prevent pfSense PHP memory exhaustion.
+
+    The cap is ``MCP_MAX_LOG_LINES`` (default 50); see :func:`max_log_lines`.
+    """
+    return max(1, min(lines, max_log_lines()))
 
 
 def validate_log_type(log_type: str) -> str:
