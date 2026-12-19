@@ -7,6 +7,7 @@ per-interface DHCPServer model, so PATCH and DELETE must carry parent_id.
 
 from pfsense_mcp_server.tools.dhcp_advanced import (
     create_dhcp_address_pool,
+    create_dhcp_custom_option,
     delete_dhcp_address_pool,
     delete_dhcp_custom_option,
     update_dhcp_address_pool,
@@ -73,6 +74,29 @@ class TestUpdateDhcpCustomOption:
         assert (method, endpoint) == ("PATCH", "/services/dhcp_server/custom_option")
         assert data == {"value": "10.0.0.1", "parent_id": "opt1", "id": 3}
         assert_payload_valid(mock_make_request)
+
+    async def test_no_fields_sends_nothing(self, mock_client, mock_make_request):
+        result = await update_dhcp_custom_option(option_id=3, interface="opt1")
+        assert result["success"] is False
+        mock_make_request.assert_not_called()
+
+
+class TestCreateDhcpCustomOption:
+    async def test_payload_matches_contract(self, mock_client, mock_make_request):
+        mock_make_request.return_value = {"data": {}}
+        result = await create_dhcp_custom_option(
+            parent_id="lan", number=66, type="text", value="192.168.1.10"
+        )
+        assert result["success"] is True
+        method, endpoint, data = _sent(mock_make_request)
+        assert (method, endpoint) == ("POST", "/services/dhcp_server/custom_option")
+        assert data == {
+            "parent_id": "lan",
+            "number": 66,
+            "type": "text",
+            "value": "192.168.1.10",
+        }
+        assert_payload_valid(mock_make_request, require_create=True)
 
 
 class TestDeleteDhcpCustomOption:
