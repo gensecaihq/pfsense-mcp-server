@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 
 readme = "README.md"
 license = { file = "LICENSE" }
-authors = [{ name = "gensecaihq" }]
+authors = [{ name = "Aloke Majumder", email = "hello@alokemajumder.com" }]
 keywords = ["mcp", "pfsense", "firewall", "vpn", "network", "model-context-protocol"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -38,7 +38,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/alokemajumder/pfsense-mcp-server"
+Homepage = "https://pfsensemcp.alokemajumder.com"
 Repository = "https://github.com/alokemajumder/pfsense-mcp-server"
 Issues = "https://github.com/alokemajumder/pfsense-mcp-server/issues"
 Changelog = "https://github.com/alokemajumder/pfsense-mcp-server/blob/main/CHANGELOG.md"

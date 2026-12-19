@@ -6,12 +6,14 @@
 
 **332 tools** across every subsystem · **wire-format verified** against the pfSense REST API · **safety guardrails** on every change
 
+🌐 **[pfsensemcp.alokemajumder.com](https://pfsensemcp.alokemajumder.com)** · docs, guides and how to contribute
+
 <br>
 
 [![Release](https://img.shields.io/github/v/release/alokemajumder/pfsense-mcp-server?label=release)](https://github.com/alokemajumder/pfsense-mcp-server/releases/latest)
 [![PyPI](https://img.shields.io/pypi/v/pfsense-mcp?label=PyPI)](https://pypi.org/project/pfsense-mcp/)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.alokemajumder%2Fpfsense--mcp--server-6E56CF)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.alokemajumder/pfsense-mcp-server)
-[![Glama](https://glama.ai/mcp/servers/gensecaihq/pfsense-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/gensecaihq/pfsense-mcp-server)
+[![Glama](https://glama.ai/mcp/servers/alokemajumder/pfsense-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/alokemajumder/pfsense-mcp-server)
 [![CI](https://github.com/alokemajumder/pfsense-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/alokemajumder/pfsense-mcp-server/actions/workflows/ci.yml)
 [![MCP 2025-11-25](https://img.shields.io/badge/MCP-2025--11--25-6E56CF.svg)](https://modelcontextprotocol.io)
 [![pfSense API v2.11.1](https://img.shields.io/badge/pfSense%20API-v2.11.1-orange.svg)](https://pfrest.org/)
