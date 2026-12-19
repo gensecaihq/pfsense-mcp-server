@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-19
+
+First release on PyPI (`pfsense-mcp`) and the official MCP Registry. Fixes port
+ranges, which no tool could create before. 332 tools, 710 tests.
+
+### Upgrade notes
+
+- **Install from PyPI as `pfsense-mcp`**: `uvx pfsense-mcp`, or `pip install pfsense-mcp`. Git and release-asset installs keep working. Never install `pfsense-mcp-server` from PyPI: that name belongs to an unrelated project.
+- **The repository moved to `alokemajumder/pfsense-mcp-server`.** Old `gensecaihq/...` URLs redirect.
+
 ### Added
 
 - **Published on PyPI as [`pfsense-mcp`](https://pypi.org/project/pfsense-mcp/)** (#8). Run it with `uvx pfsense-mcp` or `pip install pfsense-mcp`. The PyPI name `pfsense-mcp-server` belongs to an unrelated project. The `pfsense-mcp-server` command and the `pfsense_mcp_server` import name are unchanged, and a `pfsense-mcp` command alias is added so `uvx pfsense-mcp` works.
@@ -295,7 +305,8 @@ Production-ready MCP server for pfSense firewall management with 327 tools, 9-la
 | pfSense CE 2.8.0 | v2.6.0+ | Supported |
 | pfSense Plus 24.11 | v2.6.0+ | Supported |
 
-[Unreleased]: https://github.com/alokemajumder/pfsense-mcp-server/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/alokemajumder/pfsense-mcp-server/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/alokemajumder/pfsense-mcp-server/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/alokemajumder/pfsense-mcp-server/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/alokemajumder/pfsense-mcp-server/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/alokemajumder/pfsense-mcp-server/releases/tag/v1.0.0

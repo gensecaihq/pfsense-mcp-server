@@ -16,7 +16,7 @@
 [![MCP 2025-11-25](https://img.shields.io/badge/MCP-2025--11--25-6E56CF.svg)](https://modelcontextprotocol.io)
 [![pfSense API v2.11.1](https://img.shields.io/badge/pfSense%20API-v2.11.1-orange.svg)](https://pfrest.org/)
 [![Python 3.11–3.13](https://img.shields.io/badge/python-3.11%20|%203.12%20|%203.13-3776AB.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/tests-661%20passing-brightgreen.svg)](#testing)
+[![Tests](https://img.shields.io/badge/tests-710%20passing-brightgreen.svg)](#testing)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -42,7 +42,7 @@ Letting an AI change a production firewall is only safe if the details are right
 - Every change goes through a multi-layer guardrail pipeline.
 - CI runs 661 tests on Python 3.11–3.13, plus an end-to-end MCP protocol test.
 
-**Latest release: [v1.2.0](https://github.com/alokemajumder/pfsense-mcp-server/releases/tag/v1.2.0)** · [Changelog](CHANGELOG.md)
+**Latest release: [v1.2.1](https://github.com/alokemajumder/pfsense-mcp-server/releases/tag/v1.2.1)** · [Changelog](CHANGELOG.md)
 
 > [!TIP]
 > Jump to the [Quick Start](#quick-start). Setup takes about two minutes with `uvx`, and you don't need to clone anything. If this project is useful to you, a ⭐ helps others find it.

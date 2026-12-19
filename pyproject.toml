@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pfsense-mcp"
-version = "1.2.0"
+version = "1.2.1"
 description = "MCP server for pfSense firewall management via the REST API v2"
 requires-python = ">=3.11"
 
