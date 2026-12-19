@@ -36,7 +36,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Version
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 
 # Initialize FastMCP server
 mcp = FastMCP(

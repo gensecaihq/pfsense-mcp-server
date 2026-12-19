@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.alokemajumder/pfsense-mcp-server",
+  "title": "pfSense MCP Server",
+  "description": "Manage pfSense firewalls over the REST API v2: rules, NAT, VPN, DHCP, DNS, diagnostics.",
+  "repository": {
+    "url": "https://github.com/alokemajumder/pfsense-mcp-server",
+    "source": "github"
+  },
+  "version": "1.2.1",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "pfsense-mcp",
+      "version": "1.2.1",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {"name": "PFSENSE_URL", "description": "pfSense base URL, e.g. https://192.168.1.1", "isRequired": true},
+        {"name": "AUTH_METHOD", "description": "How to authenticate to the pfSense REST API", "default": "api_key", "choices": ["api_key", "basic", "jwt"]},
+        {"name": "PFSENSE_API_KEY", "description": "REST API key (AUTH_METHOD=api_key)", "isSecret": true},
+        {"name": "PFSENSE_USERNAME", "description": "pfSense user (AUTH_METHOD=basic or jwt)"},
+        {"name": "PFSENSE_PASSWORD", "description": "pfSense password (AUTH_METHOD=basic or jwt)", "isSecret": true},
+        {"name": "VERIFY_SSL", "description": "Verify pfSense's TLS certificate", "default": "true", "choices": ["true", "false"]},
+        {"name": "PFSENSE_CA_FILE", "description": "PEM bundle of the CA that signed pfSense's certificate (keeps VERIFY_SSL=true working with a private CA)"},
+        {"name": "PFSENSE_VERSION", "description": "pfSense release, informational", "default": "CE_2_9_2"},
+        {"name": "MCP_READ_ONLY", "description": "Expose only the 131 read-only tools", "default": "false", "choices": ["true", "false"]}
+      ]
+    }
+  ]
+}

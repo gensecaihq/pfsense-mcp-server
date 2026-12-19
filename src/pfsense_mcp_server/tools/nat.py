@@ -10,6 +10,7 @@ from ..helpers import (
     create_default_sort,
     create_interface_filter,
     create_pagination,
+    normalize_port_value,
     sanitize_description,
     validate_ip_address,
     validate_port_value,
@@ -107,9 +108,9 @@ async def create_nat_port_forward(
         interface: Interface for the rule (typically "wan")
         protocol: Protocol (tcp, udp, tcp/udp)
         destination: External address (e.g., "wanip", "any", or specific IP/alias)
-        destination_port: Single port (80), range (8080-8090), or alias name. Do NOT pass multiple space/comma-separated ports — create a port alias first instead.
+        destination_port: Single port (80), range (8080:8090; 8080-8090 is converted), or alias name. Do NOT pass multiple space/comma-separated ports — create a port alias first instead.
         target: Internal host IP address or alias to forward to
-        local_port: Single port (80), range (8080-8090), or alias name
+        local_port: Single port (80), range (8080:8090; 8080-8090 is converted), or alias name
         source: Source address filter (default: "any")
         description: Optional rule description
         disabled: Whether the rule starts disabled
@@ -138,6 +139,10 @@ async def create_nat_port_forward(
             port_error = validate_port_value(port_val, port_param)
             if port_error:
                 return {"success": False, "error": port_error}
+
+        # REST API v2 accepts port ranges only as a:b (#106)
+        destination_port = normalize_port_value(destination_port)
+        local_port = normalize_port_value(local_port)
 
         forward_data = {
             "interface": interface,  # NAT PortForward uses single string, not array
@@ -238,9 +243,9 @@ async def update_nat_port_forward(
         interface: Interface for the rule (wan, lan, etc.)
         protocol: Protocol (tcp, udp, tcp/udp)
         destination: External address (e.g., "wanip", "any", or specific IP/alias)
-        destination_port: Single port (80), range (8080-8090), or alias name
+        destination_port: Single port (80), range (8080:8090; 8080-8090 is converted), or alias name
         target: Internal host IP address or alias
-        local_port: Single port (80), range (8080-8090), or alias name
+        local_port: Single port (80), range (8080:8090; 8080-8090 is converted), or alias name
         source: Source address filter
         description: Rule description
         disabled: Whether the rule is disabled
@@ -255,6 +260,10 @@ async def update_nat_port_forward(
                 port_error = validate_port_value(port_val, port_param)
                 if port_error:
                     return {"success": False, "error": port_error}
+
+        # REST API v2 accepts port ranges only as a:b (#106)
+        destination_port = normalize_port_value(destination_port)
+        local_port = normalize_port_value(local_port)
 
         # Validate nat_reflection
         if nat_reflection is not None and nat_reflection not in ("enable", "disable", "purenat"):

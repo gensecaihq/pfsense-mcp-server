@@ -6,14 +6,19 @@
 
 **332 tools** across every subsystem · **wire-format verified** against the pfSense REST API · **safety guardrails** on every change
 
+🌐 **[pfsensemcp.alokemajumder.com](https://pfsensemcp.alokemajumder.com)** · docs, guides and how to contribute
+
 <br>
 
-[![Release](https://img.shields.io/github/v/release/gensecaihq/pfsense-mcp-server?label=release)](https://github.com/gensecaihq/pfsense-mcp-server/releases/latest)
-[![CI](https://github.com/gensecaihq/pfsense-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/gensecaihq/pfsense-mcp-server/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/alokemajumder/pfsense-mcp-server?label=release)](https://github.com/alokemajumder/pfsense-mcp-server/releases/latest)
+[![PyPI](https://img.shields.io/pypi/v/pfsense-mcp?label=PyPI)](https://pypi.org/project/pfsense-mcp/)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.alokemajumder%2Fpfsense--mcp--server-6E56CF)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.alokemajumder/pfsense-mcp-server)
+[![Glama](https://glama.ai/mcp/servers/alokemajumder/pfsense-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/alokemajumder/pfsense-mcp-server)
+[![CI](https://github.com/alokemajumder/pfsense-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/alokemajumder/pfsense-mcp-server/actions/workflows/ci.yml)
 [![MCP 2025-11-25](https://img.shields.io/badge/MCP-2025--11--25-6E56CF.svg)](https://modelcontextprotocol.io)
 [![pfSense API v2.11.1](https://img.shields.io/badge/pfSense%20API-v2.11.1-orange.svg)](https://pfrest.org/)
 [![Python 3.11–3.13](https://img.shields.io/badge/python-3.11%20|%203.12%20|%203.13-3776AB.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/tests-661%20passing-brightgreen.svg)](#testing)
+[![Tests](https://img.shields.io/badge/tests-710%20passing-brightgreen.svg)](#testing)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -39,7 +44,7 @@ Letting an AI change a production firewall is only safe if the details are right
 - Every change goes through a multi-layer guardrail pipeline.
 - CI runs 661 tests on Python 3.11–3.13, plus an end-to-end MCP protocol test.
 
-**Latest release: [v1.2.0](https://github.com/gensecaihq/pfsense-mcp-server/releases/tag/v1.2.0)** · [Changelog](CHANGELOG.md)
+**Latest release: [v1.2.1](https://github.com/alokemajumder/pfsense-mcp-server/releases/tag/v1.2.1)** · [Changelog](CHANGELOG.md)
 
 > [!TIP]
 > Jump to the [Quick Start](#quick-start). Setup takes about two minutes with `uvx`, and you don't need to clone anything. If this project is useful to you, a ⭐ helps others find it.
@@ -79,18 +84,21 @@ Managing a pfSense firewall means clicking through web UI tabs, remembering fiel
 - For Option A, [uv](https://docs.astral.sh/uv/).
 
 > [!IMPORTANT]
-> This project is **not published on PyPI**. A different, unrelated project uses the PyPI name `pfsense-mcp-server`, so never run `pip install pfsense-mcp-server`. Install from Git or from the [release assets](https://github.com/gensecaihq/pfsense-mcp-server/releases/latest) as shown below.
+> On PyPI this project is **`pfsense-mcp`**. The PyPI name `pfsense-mcp-server` belongs to a different, unrelated project, so never run `pip install pfsense-mcp-server`.
 
-**Option A: run without cloning (uvx):**
+**Option A: from PyPI (uvx):**
 
 ```bash
-uvx --from git+https://github.com/gensecaihq/pfsense-mcp-server@v1.2.0 pfsense-mcp-server
+uvx pfsense-mcp                      # run without installing
+# or: pip install pfsense-mcp  /  uv tool install pfsense-mcp
 ```
+
+Both the `pfsense-mcp` and `pfsense-mcp-server` commands start the server. To run an unreleased commit instead, use `uvx --from git+https://github.com/alokemajumder/pfsense-mcp-server pfsense-mcp-server`.
 
 **Option B: clone for development:**
 
 ```bash
-git clone https://github.com/gensecaihq/pfsense-mcp-server.git
+git clone https://github.com/alokemajumder/pfsense-mcp-server.git
 cd pfsense-mcp-server
 pip install -r requirements.txt
 cp .env.example .env
@@ -108,7 +116,7 @@ Using the installed entry point (Option A):
   "mcpServers": {
     "pfsense": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/gensecaihq/pfsense-mcp-server@v1.2.0", "pfsense-mcp-server"],
+      "args": ["pfsense-mcp"],
       "env": {
         "PFSENSE_URL": "https://192.168.1.1",
         "AUTH_METHOD": "basic",
@@ -385,7 +393,7 @@ export RESPONSE_FORMAT=gcf
 
 # or, with uvx (the extra must go into uvx's isolated tool environment):
 RESPONSE_FORMAT=gcf uvx --with 'gcf-python[fastmcp]==2.7.1' \
-  --from git+https://github.com/gensecaihq/pfsense-mcp-server pfsense-mcp-server
+  --from git+https://github.com/alokemajumder/pfsense-mcp-server pfsense-mcp-server
 ```
 
 It is opt-in and conservative — GCF is used only when it is both smaller than the JSON and a verified lossless round-trip, otherwise the JSON is kept, so no record is ever dropped or altered. `structuredContent` is preserved, so output-schema validation and non-model clients keep receiving JSON. If the `gcf` extra is not installed, the server logs a warning and continues with JSON.
@@ -467,7 +475,7 @@ hardening; and [RELEASE_AUDIT.md](RELEASE_AUDIT.md) for the audit and roadmap.
 
 These are tracked for the next release:
 
-- About 11 update/delete tools for nested objects don't send the `parent_id` the REST API requires, so those calls fail ([#79](https://github.com/gensecaihq/pfsense-mcp-server/issues/79)). Affected objects are DHCP address pools and custom options, traffic-shaper queues, IPsec encryption entries and schedule time ranges.
+- About 11 update/delete tools for nested objects don't send the `parent_id` the REST API requires, so those calls fail ([#79](https://github.com/alokemajumder/pfsense-mcp-server/issues/79)). Affected objects are DHCP address pools and custom options, traffic-shaper queues, IPsec encryption entries and schedule time ranges.
 - `create_ipsec_phase1` and `create_ipsec_phase2` don't yet send the nested encryption settings the API requires. Fixing them needs validation against a live pfSense.
 - The REST API has no config-restore endpoint, so rolling back a change is a manual step in the webGUI. Use the revision ID that guarded tools return.
 - Each server process manages a single pfSense instance.
@@ -505,3 +513,5 @@ We need real-world testing across diverse pfSense environments. See [CONTRIBUTIN
 - [renanwilliam](https://github.com/renanwilliam) — uvx/pipx packaging request (#8)
 - [Netgate](https://netgate.com) — pfSense
 - [FastMCP](https://gofastmcp.com) — MCP framework
+
+<!-- mcp-name: io.github.alokemajumder/pfsense-mcp-server -->

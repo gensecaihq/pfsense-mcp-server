@@ -3,14 +3,14 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pfsense-mcp-server"
-version = "1.2.0"
+name = "pfsense-mcp"
+version = "1.2.1"
 description = "MCP server for pfSense firewall management via the REST API v2"
 requires-python = ">=3.11"
 
 readme = "README.md"
 license = { file = "LICENSE" }
-authors = [{ name = "gensecaihq" }]
+authors = [{ name = "Aloke Majumder", email = "hello@alokemajumder.com" }]
 keywords = ["mcp", "pfsense", "firewall", "vpn", "network", "model-context-protocol"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -38,18 +38,19 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/gensecaihq/pfsense-mcp-server"
-Repository = "https://github.com/gensecaihq/pfsense-mcp-server"
-Issues = "https://github.com/gensecaihq/pfsense-mcp-server/issues"
-Changelog = "https://github.com/gensecaihq/pfsense-mcp-server/blob/main/CHANGELOG.md"
+Homepage = "https://pfsensemcp.alokemajumder.com"
+Repository = "https://github.com/alokemajumder/pfsense-mcp-server"
+Issues = "https://github.com/alokemajumder/pfsense-mcp-server/issues"
+Changelog = "https://github.com/alokemajumder/pfsense-mcp-server/blob/main/CHANGELOG.md"
 
-# Console entry point so the server can be run without cloning the repo, e.g.
-#   uvx --from git+https://github.com/gensecaihq/pfsense-mcp-server pfsense-mcp-server
-# NOTE: this project is not on PyPI. The PyPI name "pfsense-mcp-server" belongs
-# to an unrelated project, so never `pip install pfsense-mcp-server` by name.
-# See issue #8.
+# Console entry point, e.g.  uvx --from pfsense-mcp pfsense-mcp-server
+# NOTE: the distribution is published to PyPI as "pfsense-mcp". The PyPI name
+# "pfsense-mcp-server" belongs to an unrelated project, so never
+# `pip install pfsense-mcp-server`. The command and import names are unchanged.
 [project.scripts]
 pfsense-mcp-server = "pfsense_mcp_server.main:main"
+# Same entry point under the PyPI name, so `uvx pfsense-mcp` works.
+pfsense-mcp = "pfsense_mcp_server.main:main"
 
 [project.optional-dependencies]
 # Optional GCF (Graph Compact Format) response encoding, enabled via
