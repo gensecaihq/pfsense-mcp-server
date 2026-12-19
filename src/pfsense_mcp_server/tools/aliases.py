@@ -11,6 +11,7 @@ from ..helpers import (
     create_default_sort,
     create_search_pagination,
     field_contains,
+    normalize_port_value,
     validate_alias_addresses,
     validate_alias_name,
 )
@@ -100,6 +101,9 @@ async def manage_alias_addresses(
         action: Action to perform ('add' or 'remove')
         addresses: List of addresses to add or remove
     """
+    # A numeric a-b entry can only be a port range; REST API v2 wants a:b (#106).
+    # Normalising before remove also matches the stored a:b form.
+    addresses = [normalize_port_value(a) for a in addresses]
     client = get_api_client()
     try:
         if action.lower() == "add":
@@ -163,6 +167,9 @@ async def create_alias(
     if addr_error:
         return {"success": False, "error": addr_error}
 
+    # REST API v2 accepts port ranges only as a:b (#106)
+    addresses = [normalize_port_value(a) for a in addresses]
+
     client = get_api_client()
     try:
         alias_data = {
@@ -215,6 +222,9 @@ async def update_alias(
         details: New per-entry descriptions
         apply_immediately: Whether to apply changes immediately
     """
+    if addresses is not None:
+        # REST API v2 accepts port ranges only as a:b (#106)
+        addresses = [normalize_port_value(a) for a in addresses]
     client = get_api_client()
     try:
         field_map = {

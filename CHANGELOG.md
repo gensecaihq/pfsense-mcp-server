@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Listed in the official MCP Registry** as `io.github.alokemajumder/pfsense-mcp-server` (`server.json`).
 - **`.github/workflows/publish.yml`**: publishing a GitHub release runs the tests and checks that the tag, `pyproject.toml`, `__version__` and `server.json` versions agree. It then uploads to PyPI through trusted publishing (OIDC, no stored token, `pypi` environment) and publishes `server.json` to the MCP Registry.
 
+### Fixed
+
+- **Port ranges could not be created at all** (#106). REST API v2 accepts a port range only as `a:b` and rejects `a-b` with `PORT_FIELD_INVALID`, while the MCP validator accepted only `a-b`. Both forms are now accepted, and `a-b` is rewritten to `a:b` before it is sent. This covers `source_port` / `destination_port` on `create_firewall_rule_advanced` and `update_firewall_rule`, `destination_port` / `local_port` on `create_nat_port_forward` and `update_nat_port_forward`, and port alias entries in `create_alias`, `update_alias` and `manage_alias_addresses`. Single ports, alias names and IP ranges are left unchanged.
+
 ## [1.2.0] - 2026-12-18
 
 Fixes three tools that reported success or failed outright on every call. Adds the
