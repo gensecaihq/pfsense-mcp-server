@@ -1,0 +1,120 @@
+name: Publish
+
+# Runs when a GitHub release is published (`gh release create vX.Y.Z ...`).
+# 1. build: version checks, full test suite, wheel + sdist, twine check
+# 2. pypi: upload to PyPI as `pfsense-mcp` via trusted publishing (OIDC, no token);
+#    the PyPI trusted publisher is bound to this file name and the `pypi` environment
+# 3. mcp-registry: publish server.json to the official MCP Registry (GitHub OIDC)
+#
+# workflow_dispatch re-runs the pipeline for an existing tag, e.g. after a
+# transient registry failure; already-uploaded files are skipped. Dispatch it
+# from the tag (the `pypi` environment only accepts v* tags):
+#   gh workflow run publish.yml --ref v1.2.1 -f tag=v1.2.1
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to publish (e.g. v1.2.1)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip build twine
+          pip install -r requirements.txt
+          pip install "pytest>=8.0" "pytest-asyncio>=0.23" "pytest-cov>=5.0"
+          pip install -e .
+
+      - name: Tag, pyproject, __version__ and server.json agree
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          TAG_VER="${TAG#v}"
+          PKG_VER="$(python -c 'import importlib.metadata as m; print(m.version("pfsense-mcp"))')"
+          INIT_VER="$(python -c 'import pfsense_mcp_server as p; print(p.__version__)')"
+          SRV_VER="$(python -c 'import json; print(json.load(open("server.json"))["version"])')"
+          SRV_PKG_VER="$(python -c 'import json; print(json.load(open("server.json"))["packages"][0]["version"])')"
+          echo "tag=$TAG_VER pyproject=$PKG_VER __version__=$INIT_VER server.json=$SRV_VER/$SRV_PKG_VER"
+          for v in "$PKG_VER" "$INIT_VER" "$SRV_VER" "$SRV_PKG_VER"; do
+            if [ "$v" != "$TAG_VER" ]; then
+              echo "::error::Version mismatch: tag $TAG_VER vs $v"; exit 1
+            fi
+          done
+          grep -q '<!-- mcp-name: io.github.alokemajumder/pfsense-mcp-server -->' README.md \
+            || { echo "::error::README.md lacks the mcp-name marker the MCP Registry verifies"; exit 1; }
+
+      - name: Test
+        run: pytest -q
+
+      - name: Build
+        run: |
+          python -m build
+          twine check dist/*
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/pfsense-mcp/
+    permissions:
+      id-token: write  # PyPI trusted publishing
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+
+  mcp-registry:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write  # MCP Registry GitHub OIDC login (io.github.alokemajumder/*)
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" \
+            | tar xz mcp-publisher
+          ./mcp-publisher --help >/dev/null
+
+      - name: Publish server.json
+        run: |
+          ./mcp-publisher login github-oidc
+          # The registry checks the PyPI release exists and that its README carries
+          # the mcp-name marker; PyPI can take a moment to serve a new upload.
+          for i in 1 2 3 4 5 6; do
+            if ./mcp-publisher publish; then exit 0; fi
+            echo "publish attempt $i failed; retrying in 30s"; sleep 30
+          done
+          exit 1

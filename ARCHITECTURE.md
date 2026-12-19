@@ -142,5 +142,5 @@ stateless protocol once fastmcp 4 leaves beta is a dependency-pin change.
 
 Single global API client (no multi-instance yet); errors are string-typed rather
 than a typed hierarchy. (The distribution installs a `pfsense_mcp_server`
-package from a src-layout; the PyPI publish is still pending — see issue #8.)
+package from a src-layout, published to PyPI as `pfsense-mcp`.)
 These and other items are tracked in `RELEASE_AUDIT.md`.

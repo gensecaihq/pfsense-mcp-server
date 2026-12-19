@@ -9,7 +9,7 @@ Requires **Python 3.11+** (`fastmcp` needs ≥3.10 and the package declares
 `requires-python = ">=3.11"`).
 
 ```bash
-git clone https://github.com/gensecaihq/pfsense-mcp-server.git
+git clone https://github.com/alokemajumder/pfsense-mcp-server.git
 cd pfsense-mcp-server
 
 python3.11 -m venv .venv

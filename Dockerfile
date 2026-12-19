@@ -25,7 +25,7 @@ ARG VERSION=1.2.0
 LABEL org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.title="pfSense MCP Server" \
       org.opencontainers.image.description="pfSense management via Model Context Protocol" \
-      org.opencontainers.image.source="https://github.com/gensecaihq/pfsense-mcp-server" \
+      org.opencontainers.image.source="https://github.com/alokemajumder/pfsense-mcp-server" \
       org.opencontainers.image.licenses="MIT"
 
 # Install runtime dependencies (minimal — no shell tools beyond curl for healthcheck)

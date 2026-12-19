@@ -9,7 +9,7 @@ seriously.
 **Please do not open a public issue for security vulnerabilities.**
 
 Report privately via GitHub's [private vulnerability
-reporting](https://github.com/gensecaihq/pfsense-mcp-server/security/advisories/new)
+reporting](https://github.com/alokemajumder/pfsense-mcp-server/security/advisories/new)
 ("Report a vulnerability" on the repository's **Security** tab). If that is
 unavailable, contact the maintainers through the organization's security
 contact listed on the GitHub organization profile.
