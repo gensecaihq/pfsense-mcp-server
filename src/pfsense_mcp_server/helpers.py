@@ -179,8 +179,11 @@ def create_default_sort(field: str, descending: bool = False) -> SortOptions:
     )
 
 
-# Valid port value: single port (443), range (1024-65535), or alias name (alphanumeric/underscore)
-_PORT_RE = re.compile(r"^(\d{1,5}(-\d{1,5})?|[A-Za-z_]\w*)$")
+# Valid port value: single port (443), range (1024:65535 or 1024-65535), or alias
+# name (alphanumeric/underscore). REST API v2 accepts ranges only as ``a:b``;
+# ``normalize_port_value`` rewrites the ``a-b`` form before it is sent (#106).
+_PORT_RE = re.compile(r"^(\d{1,5}([-:]\d{1,5})?|[A-Za-z_]\w*)$")
+_DASH_PORT_RANGE_RE = re.compile(r"^\s*(\d{1,5})-(\d{1,5})\s*$")
 
 _MAX_PORT = 65535
 
@@ -195,13 +198,13 @@ def validate_port_value(value: str, field_name: str = "port") -> Optional[str]:
     if not m:
         return (
             f"Invalid {field_name} '{value}'. "
-            "Use a single port (443), a range (1024-65535), or an alias name. "
+            "Use a single port (443), a range (1024:65535), or an alias name. "
             "Multiple ports require a port alias — create one first with create_alias."
         )
 
     # If it matched the numeric pattern, validate port bounds and range ordering
     if stripped[0].isdigit():
-        parts = stripped.split("-")
+        parts = re.split(r"[-:]", stripped)
         for p in parts:
             if int(p) < 1 or int(p) > _MAX_PORT:
                 return (
@@ -213,6 +216,22 @@ def validate_port_value(value: str, field_name: str = "port") -> Optional[str]:
             )
 
     return None
+
+
+def normalize_port_value(value: Optional[str]) -> Optional[str]:
+    """Rewrite a numeric ``a-b`` port range to the ``a:b`` form REST API v2 accepts.
+
+    The API rejects ``49152-65535`` with PORT_FIELD_INVALID (#106). Any other
+    value (single port, ``a:b`` range, alias name, None, "") is returned
+    unchanged. A purely numeric ``a-b`` can't be a valid host, network or URL
+    alias entry, so this is safe to apply to alias entries of any type.
+    """
+    if not value:
+        return value
+    m = _DASH_PORT_RANGE_RE.match(value)
+    if not m:
+        return value
+    return f"{m.group(1)}:{m.group(2)}"
 
 
 def safe_log_lines(lines: int) -> int:

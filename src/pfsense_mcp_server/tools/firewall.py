@@ -12,6 +12,7 @@ from ..helpers import (
     create_interface_filter,
     create_pagination,
     create_port_filter,
+    normalize_port_value,
     safe_data_dict,
     sanitize_description,
     validate_ip_address,
@@ -163,8 +164,8 @@ async def create_firewall_rule_advanced(
         source: Source address (any, IP, network, alias name)
         destination: Destination address (any, IP, network, alias name)
         description: Optional rule description
-        source_port: Source port — single (443), range (1024-65535), or alias name
-        destination_port: Destination port — single (443), range (1024-65535), or alias name
+        source_port: Source port — single (443), range (1024:65535; 1024-65535 is converted), or alias name
+        destination_port: Destination port — single (443), range (1024:65535; 1024-65535 is converted), or alias name
         gateway: Optional gateway for policy routing (e.g., "WAN_DHCP")
         schedule: Name of an existing firewall schedule (from search_firewall_schedules) — the rule is only active during the schedule's time ranges
         position: Position to insert rule (0 = top). Rule is created first, then moved.
@@ -193,6 +194,10 @@ async def create_firewall_rule_advanced(
             port_error = validate_port_value(port_val, port_param)
             if port_error:
                 return {"success": False, "error": port_error}
+
+    # REST API v2 accepts port ranges only as a:b (#106)
+    source_port = normalize_port_value(source_port)
+    destination_port = normalize_port_value(destination_port)
 
     rule_data = {
         "interface": [interface] if isinstance(interface, str) else interface,
@@ -350,8 +355,8 @@ async def update_firewall_rule(
         protocol: Protocol (tcp, udp, icmp, any)
         source: Source address (any, IP, network, alias name)
         destination: Destination address (any, IP, network, alias name)
-        source_port: Single port (443), range (1024-65535), or alias name
-        destination_port: Single port (443), range (1024-65535), or alias name. Do NOT pass multiple space/comma-separated ports — create a port alias first instead.
+        source_port: Single port (443), range (1024:65535; 1024-65535 is converted), or alias name
+        destination_port: Single port (443), range (1024:65535; 1024-65535 is converted), or alias name. Do NOT pass multiple space/comma-separated ports — create a port alias first instead.
         description: Rule description
         schedule: Name of an existing firewall schedule (from search_firewall_schedules) to assign; pass "" to remove the schedule from the rule
         disabled: Whether the rule is disabled
@@ -373,6 +378,10 @@ async def update_firewall_rule(
                 port_error = validate_port_value(port_val, port_param)
                 if port_error:
                     return {"success": False, "error": port_error}
+
+        # REST API v2 accepts port ranges only as a:b (#106)
+        source_port = normalize_port_value(source_port)
+        destination_port = normalize_port_value(destination_port)
 
         # Map Python parameter names to pfSense API field names
         field_map = {
