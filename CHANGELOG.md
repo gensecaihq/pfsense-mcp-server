@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`MCP_MAX_LOG_LINES`** sets the per-request cap of the REST API log tools
+  (`get_firewall_log`, `search_logs_by_ip`, `analyze_blocked_traffic` and the
+  client log helpers). Default stays 50; accepted range 1-10000, and an invalid
+  value stops the server at startup. The cap was hard-coded in seven places;
+  they now all go through `safe_log_lines()`.
+
 ## [1.2.1] - 2026-12-19
 
 First release on PyPI (`pfsense-mcp`) and the official MCP Registry. Fixes port

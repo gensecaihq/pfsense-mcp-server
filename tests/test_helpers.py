@@ -8,11 +8,14 @@ from pfsense_mcp_server.helpers import (
     MAX_PAGE,
     create_pagination,
     env_bool,
+    env_int,
     field_contains,
+    max_log_lines,
     normalize_mac_address,
     parse_filterlog_entry,
     safe_data_dict,
     safe_data_list,
+    safe_log_lines,
     sanitize_description,
     validate_alias_addresses,
     validate_mac_address,
@@ -372,3 +375,60 @@ class TestEnvBool:
     def test_verify_ssl_one_keeps_verification_on(self, monkeypatch):
         monkeypatch.setenv("VERIFY_SSL", "1")
         assert env_bool("VERIFY_SSL", True) is True
+
+
+# ---------------------------------------------------------------------------
+# Integer env vars and the configurable log line cap
+# ---------------------------------------------------------------------------
+
+class TestEnvInt:
+    def test_unset_returns_default(self, monkeypatch):
+        monkeypatch.delenv("X_TEST_INT", raising=False)
+        assert env_int("X_TEST_INT", 7, 1, 10) == 7
+
+    def test_empty_returns_default(self, monkeypatch):
+        monkeypatch.setenv("X_TEST_INT", "  ")
+        assert env_int("X_TEST_INT", 7, 1, 10) == 7
+
+    def test_valid_value(self, monkeypatch):
+        monkeypatch.setenv("X_TEST_INT", " 9 ")
+        assert env_int("X_TEST_INT", 7, 1, 10) == 9
+
+    def test_non_integer_raises(self, monkeypatch):
+        monkeypatch.setenv("X_TEST_INT", "lots")
+        with pytest.raises(ValueError, match="not an integer"):
+            env_int("X_TEST_INT", 7, 1, 10)
+
+    @pytest.mark.parametrize("raw", ["0", "11", "-5"])
+    def test_out_of_range_raises(self, monkeypatch, raw):
+        monkeypatch.setenv("X_TEST_INT", raw)
+        with pytest.raises(ValueError, match="out of range"):
+            env_int("X_TEST_INT", 7, 1, 10)
+
+
+class TestMaxLogLines:
+    @pytest.fixture(autouse=True)
+    def _fresh_cache(self):
+        max_log_lines.cache_clear()
+        yield
+        max_log_lines.cache_clear()
+
+    def test_default_is_50(self, monkeypatch):
+        monkeypatch.delenv("MCP_MAX_LOG_LINES", raising=False)
+        assert max_log_lines() == 50
+        assert safe_log_lines(500) == 50
+
+    def test_env_raises_cap(self, monkeypatch):
+        monkeypatch.setenv("MCP_MAX_LOG_LINES", "2000")
+        assert safe_log_lines(1500) == 1500
+        assert safe_log_lines(5000) == 2000
+
+    def test_floor_is_one(self, monkeypatch):
+        monkeypatch.delenv("MCP_MAX_LOG_LINES", raising=False)
+        assert safe_log_lines(0) == 1
+        assert safe_log_lines(-3) == 1
+
+    def test_above_ceiling_raises(self, monkeypatch):
+        monkeypatch.setenv("MCP_MAX_LOG_LINES", "20000")
+        with pytest.raises(ValueError, match="out of range"):
+            max_log_lines()

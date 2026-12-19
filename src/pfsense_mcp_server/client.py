@@ -16,7 +16,7 @@ from urllib.parse import urlencode, urlparse
 import httpx
 
 from .guardrails import _redact_sensitive
-from .helpers import parse_filterlog_entry
+from .helpers import parse_filterlog_entry, safe_log_lines
 from .models import (
     AuthMethod,
     ControlParameters,
@@ -891,7 +891,7 @@ class EnhancedPfSenseAPIClient:
         Note: Log endpoints do NOT support sort_by. The firewall log model only
         has a 'text' field — use QueryFilter("text", value, "contains") for filtering.
         """
-        safe_lines = max(1, min(lines, 50))
+        safe_lines = safe_log_lines(lines)
         pagination = PaginationOptions(limit=safe_lines)
 
         return await self._make_request(
@@ -907,10 +907,10 @@ class EnhancedPfSenseAPIClient:
         return stale, non-chronological results for the server-side
         ``text__contains`` filter (see pfSense-pkg-RESTAPI#806/#860).
 
-        The search is limited to the newest ``lines`` raw log entries (max 50),
+        The search is limited to the newest ``lines`` raw log entries (capped by MCP_MAX_LOG_LINES, default 50),
         so no matches does not prove that the IP had no older activity.
         """
-        logs = await self.get_firewall_logs(lines=min(lines, 50))
+        logs = await self.get_firewall_logs(lines=safe_log_lines(lines))
         matched = []
         for entry in logs.get("data") or []:
             text = entry.get("text", "")
@@ -932,10 +932,10 @@ class EnhancedPfSenseAPIClient:
         2.8.1 can return stale results for server-side ``text__contains``
         filtering (see pfSense-pkg-RESTAPI#806/#860). Only parseable filterlog
         entries with an explicit ``block`` or ``reject`` action are returned.
-        The search covers the newest ``lines`` raw log entries (max 50), not a
+        The search covers the newest ``lines`` raw log entries (capped by MCP_MAX_LOG_LINES, default 50), not a
         guaranteed number of blocked entries.
         """
-        logs = await self.get_firewall_logs(lines=min(lines, 50))
+        logs = await self.get_firewall_logs(lines=safe_log_lines(lines))
         logs["data"] = [
             entry for entry in logs.get("data") or []
             if (
@@ -964,7 +964,7 @@ class EnhancedPfSenseAPIClient:
                 f"Invalid log type '{log_type}'. "
                 f"Allowed: {', '.join(sorted(self._VALID_LOG_TYPES))}"
             )
-        safe_lines = max(1, min(lines, 50))
+        safe_lines = safe_log_lines(lines)
         pagination = PaginationOptions(limit=safe_lines)
         endpoint = f"/status/logs/{log_type}"
         return await self._make_request(

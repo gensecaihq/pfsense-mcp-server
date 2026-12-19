@@ -353,6 +353,7 @@ environments that already run one.
 | `API_TIMEOUT` | | `30` | Request timeout in seconds |
 | `MCP_READ_ONLY` | | `false` | Only expose read-only tools |
 | `MCP_ENABLE_LOG_FILES` | | `true` | Set `false` to remove `get_log_file` (raw `/var/log/*` reads via command sink) |
+| `MCP_MAX_LOG_LINES` | | `50` | Max log lines per request for the REST API log tools (1-10000). The API loads the whole log file into PHP memory (pfSense-pkg-RESTAPI#806), so raise it only if your log files are small (default rotation size: 500 KiB) |
 
 Boolean settings accept `true/false`, `1/0`, `yes/no` or `on/off`. Any other value stops the server at startup rather than guessing, so a typo can't turn off TLS verification.
 
@@ -474,7 +475,7 @@ hardening; and [RELEASE_AUDIT.md](RELEASE_AUDIT.md) for the audit and roadmap.
 
 These are tracked for the next release:
 
-- Some update/delete tools for nested objects don't send the `parent_id` the REST API requires, so those calls fail ([#79](https://github.com/alokemajumder/pfsense-mcp-server/issues/79)). Affected objects are traffic-shaper queues, IPsec encryption entries and schedule time ranges.
+- Six update/delete tools for nested objects still don't send the `parent_id` the REST API requires, so those calls fail ([#79](https://github.com/alokemajumder/pfsense-mcp-server/issues/79)). Remaining objects are traffic-shaper queues, IPsec encryption entries and the OpenVPN client disconnect.
 - `create_ipsec_phase1` and `create_ipsec_phase2` don't yet send the nested encryption settings the API requires. Fixing them needs validation against a live pfSense.
 - The REST API has no config-restore endpoint, so rolling back a change is a manual step in the webGUI. Use the revision ID that guarded tools return.
 - Each server process manages a single pfSense instance.
