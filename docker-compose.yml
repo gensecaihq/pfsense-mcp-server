@@ -42,6 +42,7 @@ services:
       MCP_ROLLBACK_BUFFER: ${MCP_ROLLBACK_BUFFER:-50}
       MCP_ALLOWED_TOOLS: ${MCP_ALLOWED_TOOLS:-}
       MCP_READ_ONLY: ${MCP_READ_ONLY:-false}
+      MCP_MAX_LOG_LINES: ${MCP_MAX_LOG_LINES:-50}
     command: ["-t", "streamable-http"]
     volumes:
       - ./logs:/logs:rw
