@@ -56,7 +56,7 @@ pfsense-mcp = "pfsense_mcp_server.main:main"
 # Optional GCF (Graph Compact Format) response encoding, enabled via
 # RESPONSE_FORMAT=gcf. Pulls in gcf-python and its FastMCP middleware.
 gcf = [
-    "gcf-python[fastmcp]==2.7.1",
+    "gcf-python[fastmcp]==2.8.0",
 ]
 dev = [
     "pytest>=8.0",
