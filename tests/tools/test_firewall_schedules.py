@@ -1,10 +1,14 @@
 """Unit tests for firewall schedule tools (src/pfsense_mcp_server/tools/firewall_schedules.py)."""
 
+import inspect
+
 from pfsense_mcp_server.tools.firewall_schedules import (
     create_firewall_schedule,
     create_schedule_time_range,
+    delete_schedule_time_range,
     update_schedule_time_range,
 )
+from tests.contract.schema import assert_payload_valid, capture_call
 
 _create_firewall_schedule = create_firewall_schedule
 _create_schedule_time_range = create_schedule_time_range
@@ -82,9 +86,29 @@ class TestScheduleTimeRanges:
     async def test_update_month_day_arrays(self, mock_client, mock_make_request):
         mock_make_request.return_value = {"data": {"id": 1}}
         result = await _update_schedule_time_range(
-            time_range_id=1, month=[1, 7], day=[1, 4],
+            time_range_id=1, parent_id=0, month=[1, 7], day=[1, 4],
         )
         assert result["success"] is True
-        data = mock_make_request.call_args.kwargs.get("data") or mock_make_request.call_args[1].get("data")
-        assert data["month"] == [1, 7]
-        assert data["day"] == [1, 4]
+        assert set(result["fields_updated"]) == {"month", "day"}
+        method, endpoint, data = capture_call(mock_make_request)
+        assert (method, endpoint) == ("PATCH", "/firewall/schedule/time_range")
+        assert data == {"id": 1, "parent_id": 0, "month": [1, 7], "day": [1, 4]}
+        assert_payload_valid(mock_make_request)
+
+    def test_update_requires_parent_id(self):
+        param = inspect.signature(_update_schedule_time_range).parameters["parent_id"]
+        assert param.default is inspect.Parameter.empty
+
+    async def test_update_requires_a_field_to_change(self, mock_client, mock_make_request):
+        result = await _update_schedule_time_range(time_range_id=1, parent_id=0)
+        assert result["success"] is False
+        mock_make_request.assert_not_called()
+
+    async def test_delete_sends_parent_id(self, mock_client, mock_make_request):
+        mock_make_request.return_value = {"data": {}}
+        result = await delete_schedule_time_range(time_range_id=1, parent_id=0, confirm=True)
+        assert result["success"] is True
+        method, endpoint, data = capture_call(mock_make_request)
+        assert (method, endpoint) == ("DELETE", "/firewall/schedule/time_range")
+        # The JSON contract fixture covers POST/PATCH; assert the exact DELETE body.
+        assert data == {"id": 1, "parent_id": 0}

@@ -354,7 +354,7 @@ async def create_schedule_time_range(
 @rate_limited
 async def update_schedule_time_range(
     time_range_id: int,
-    parent_id: Optional[int] = None,
+    parent_id: int,
     month: Optional[List[int]] = None,
     day: Optional[List[int]] = None,
     hour: Optional[str] = None,
@@ -366,7 +366,8 @@ async def update_schedule_time_range(
 
     Args:
         time_range_id: Time range ID (from search_schedule_time_ranges)
-        parent_id: Parent schedule ID (if moving to a different schedule)
+        parent_id: Parent schedule ID (from search_firewall_schedules). Required:
+            the REST API rejects a time-range update without it.
         month: Months (1-12) for specific calendar dates; each entry pairs with the same-index `day` entry
         day: Days of month pairing with `month`
         hour: Start/end time in 24-hour format (e.g., "8:00-17:00")
@@ -377,7 +378,6 @@ async def update_schedule_time_range(
     client = get_api_client()
     try:
         field_map = {
-            "parent_id": "parent_id",
             "month": "month",
             "day": "day",
             "hour": "hour",
@@ -386,7 +386,6 @@ async def update_schedule_time_range(
         }
 
         params = {
-            "parent_id": parent_id,
             "month": month,
             "day": day,
             "hour": hour,
@@ -406,6 +405,7 @@ async def update_schedule_time_range(
         if not updates:
             return {"success": False, "error": "No fields to update - provide at least one field"}
 
+        updates["parent_id"] = parent_id
         control = ControlParameters(apply=apply_immediately)
         result = await client.crud_update("/firewall/schedule/time_range", time_range_id, updates, control)
 
@@ -413,7 +413,7 @@ async def update_schedule_time_range(
             "success": True,
             "message": f"Schedule time range {time_range_id} updated",
             "time_range_id": time_range_id,
-            "fields_updated": list(updates.keys()),
+            "fields_updated": [k for k in updates if k != "parent_id"],
             "applied": apply_immediately,
             "result": result.get("data", result),
             "links": client.extract_links(result),
@@ -428,6 +428,7 @@ async def update_schedule_time_range(
 @guarded
 async def delete_schedule_time_range(
     time_range_id: int,
+    parent_id: int,
     apply_immediately: bool = True,
     confirm: bool = False,
     dry_run: bool = False,
@@ -436,6 +437,8 @@ async def delete_schedule_time_range(
 
     Args:
         time_range_id: Time range ID (from search_schedule_time_ranges)
+        parent_id: Parent schedule ID (from search_firewall_schedules). Required:
+            the REST API rejects a time-range delete without it.
         apply_immediately: Whether to apply changes immediately
         confirm: Must be set to True to execute. Safety gate for destructive operations.
         dry_run: If True, preview the operation without executing.
@@ -443,7 +446,10 @@ async def delete_schedule_time_range(
     client = get_api_client()
     try:
         control = ControlParameters(apply=apply_immediately)
-        result = await client.crud_delete("/firewall/schedule/time_range", time_range_id, control)
+        result = await client.crud_delete(
+            "/firewall/schedule/time_range", time_range_id, control,
+            extra_data={"parent_id": parent_id},
+        )
 
         return {
             "success": True,

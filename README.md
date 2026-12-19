@@ -474,7 +474,7 @@ hardening; and [RELEASE_AUDIT.md](RELEASE_AUDIT.md) for the audit and roadmap.
 
 These are tracked for the next release:
 
-- About 11 update/delete tools for nested objects don't send the `parent_id` the REST API requires, so those calls fail ([#79](https://github.com/alokemajumder/pfsense-mcp-server/issues/79)). Affected objects are DHCP address pools and custom options, traffic-shaper queues, IPsec encryption entries and schedule time ranges.
+- Six update/delete tools for nested objects still don't send the `parent_id` the REST API requires, so those calls fail ([#79](https://github.com/alokemajumder/pfsense-mcp-server/issues/79)). Remaining objects are traffic-shaper queues, IPsec encryption entries and the OpenVPN client disconnect.
 - `create_ipsec_phase1` and `create_ipsec_phase2` don't yet send the nested encryption settings the API requires. Fixing them needs validation against a live pfSense.
 - The REST API has no config-restore endpoint, so rolling back a change is a manual step in the webGUI. Use the revision ID that guarded tools return.
 - Each server process manages a single pfSense instance.
